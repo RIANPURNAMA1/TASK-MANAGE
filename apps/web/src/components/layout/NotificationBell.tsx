@@ -14,7 +14,7 @@ export function NotificationBell() {
   return (
     <Menu
       placement="side-start"
-      className="w-[380px] overflow-hidden p-0"
+      className="md:w-[380px] overflow-hidden p-0"
       trigger={({ toggle, open }) => (
         <Tooltip content="Notifikasi" side="right">
           <button

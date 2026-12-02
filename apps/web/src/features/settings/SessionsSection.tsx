@@ -29,7 +29,7 @@ export function SessionsSection() {
     >
       <ul className="divide-y divide-line-subtle">
         {sessions.data.map((s) => (
-          <li key={s.id} className="flex items-center gap-4 px-6 py-4">
+          <li key={s.id} className="flex items-center gap-4 px-4 sm:px-6 py-4">
             <span
               className={
                 s.isCurrent

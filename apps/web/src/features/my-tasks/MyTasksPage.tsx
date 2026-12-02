@@ -48,7 +48,7 @@ export function MyTasksPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
-      <header className="border-b border-line bg-surface px-8 pb-6 pt-7">
+      <header className="border-b border-line bg-surface px-4 sm:px-8 pb-6 pt-7">
         <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
           <CheckCircle2 className="h-[22px] w-[22px] text-brand" aria-hidden />
           My Tasks
@@ -76,7 +76,7 @@ export function MyTasksPage() {
         )}
       </header>
 
-      <div className="flex-1 px-8 pb-10 pt-6">
+      <div className="flex-1 px-4 sm:px-8 pb-10 pt-6">
         {tasks.isPending ? (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((i) => (

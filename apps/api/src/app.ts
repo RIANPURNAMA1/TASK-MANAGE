@@ -13,7 +13,6 @@ import { authenticate } from './middleware/authenticate';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { adminRouter } from './modules/admin/admin.routes';
 import { agentsRouter } from './modules/agents/agents.routes';
-import { announcementsRouter } from './modules/announcements/announcements.routes';
 import { attachmentsRouter } from './modules/attachments/attachments.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { boardRouter } from './modules/board/board.routes';
@@ -70,7 +69,6 @@ export function createApp() {
   api.use(usersRouter);
   api.use(dashboardRouter);
   api.use(agentsRouter);
-  api.use(announcementsRouter);
   api.use(divisionsRouter);
   api.use(projectsRouter);
   api.use(boardRouter);

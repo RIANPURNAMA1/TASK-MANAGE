@@ -1,5 +1,4 @@
 import type {
-  AnnouncementScope,
   ChannelType,
   DeviceType,
   DivisionRole,
@@ -469,61 +468,3 @@ export interface DashboardDTO {
   org: DashboardOrgHealth | null;
 }
 
-// ─── announcements (FR-35, FR-36) ─────────────────────────────────────
-
-export interface AnnouncementTargetRef {
-  id: string;
-  name: string;
-  color: string;
-}
-
-export interface AnnouncementSummary {
-  id: string;
-  scope: AnnouncementScope;
-  division: AnnouncementTargetRef | null;
-  project: (AnnouncementTargetRef & { divisionName: string }) | null;
-  author: UserSummary;
-  title: string;
-  /** Plain-text start of the body (≤ 240 chars). */
-  excerpt: string;
-  pinnedAt: ISODate | null;
-  editedAt: ISODate | null;
-  createdAt: ISODate;
-  commentCount: number;
-  isRead: boolean;
-  /** Caller may pin, edit and delete. */
-  canManage: boolean;
-}
-
-export interface AnnouncementDetail extends AnnouncementSummary {
-  /** Sanitized HTML. */
-  body: string;
-  pinnedBy: UserSummary | null;
-  /** Readers among the intended audience, and the audience size. */
-  readCount: number;
-  audienceCount: number;
-  /** First readers (managers only; empty otherwise). */
-  readers: UserSummary[];
-}
-
-export interface AnnouncementCommentDTO {
-  id: string;
-  author: UserSummary;
-  body: string;
-  editedAt: ISODate | null;
-  deletedAt: ISODate | null;
-  createdAt: ISODate;
-}
-
-export interface AnnouncementPage extends Paginated<AnnouncementSummary> {
-  /** Pinned announcements matching the filter (first page only, always on top). */
-  pinned: AnnouncementSummary[];
-  unreadCount: number;
-}
-
-/** Where the caller may post. */
-export interface AnnouncementTargets {
-  organization: boolean;
-  divisions: AnnouncementTargetRef[];
-  projects: (AnnouncementTargetRef & { divisionName: string })[];
-}

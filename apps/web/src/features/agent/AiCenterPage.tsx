@@ -21,7 +21,7 @@ export function AiCenterPage() {
   const [tab, setTab] = useState<Tab>('usage');
   return (
     <div className="flex min-h-full flex-col bg-paper">
-      <header className="border-b border-line bg-surface px-8 pb-5 pt-7">
+      <header className="border-b border-line bg-surface px-4 sm:px-8 pb-5 pt-7">
         <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
           <Sparkles className="h-[22px] w-[22px] text-brand" aria-hidden />
           Pusat AI
@@ -39,7 +39,7 @@ export function AiCenterPage() {
           />
         </div>
       </header>
-      <div className="flex-1 space-y-5 px-8 py-6">
+      <div className="flex-1 space-y-5 px-4 sm:px-8 py-6">
         {tab === 'usage' && <UsageTab />}
         {tab === 'skills' && <SkillsTab />}
         {tab === 'knowledge' && <KnowledgeTab />}
@@ -150,7 +150,7 @@ function UsageTab() {
 }
 
 function Table({ head, rows, empty }: { head: string[]; rows: string[][]; empty: string }) {
-  if (rows.length === 0) return <p className="px-6 py-5 text-[0.875rem] text-ink-subtle">{empty}</p>;
+  if (rows.length === 0) return <p className="px-4 sm:px-6 py-5 text-[0.875rem] text-ink-subtle">{empty}</p>;
   return (
     <table className="w-full text-[0.875rem]">
       <thead>

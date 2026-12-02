@@ -12,8 +12,8 @@ interface MenuProps {
 
 const PLACEMENT = {
   below: { left: 'left-0 top-full mt-1.5', right: 'right-0 top-full mt-1.5' },
-  'side-start': { left: 'left-full top-0 ml-3', right: 'left-full top-0 ml-3' },
-  'side-end': { left: 'left-full bottom-0 ml-3', right: 'left-full bottom-0 ml-3' },
+  'side-start': { left: 'left-full top-0 ml-3 max-md:fixed max-md:inset-x-3 max-md:bottom-auto max-md:left-3 max-md:top-16 max-md:ml-0 max-md:w-auto', right: 'left-full top-0 ml-3 max-md:fixed max-md:inset-x-3 max-md:bottom-auto max-md:left-3 max-md:top-16 max-md:ml-0 max-md:w-auto' },
+  'side-end': { left: 'left-full bottom-0 ml-3 max-md:fixed max-md:inset-x-3 max-md:bottom-auto max-md:left-3 max-md:top-16 max-md:ml-0 max-md:w-auto', right: 'left-full bottom-0 ml-3 max-md:fixed max-md:inset-x-3 max-md:bottom-auto max-md:left-3 max-md:top-16 max-md:ml-0 max-md:w-auto' },
 } as const;
 
 /** Click-to-open popover menu. Closes on outside click and Escape. */

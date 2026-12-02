@@ -27,7 +27,7 @@ export function BoardPage() {
   if (board.isPending) return <BoardSkeleton />;
   if (board.isError) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <ErrorState error={board.error} onRetry={() => void board.refetch()} />
       </div>
     );
@@ -60,7 +60,7 @@ function Board({ data }: { data: BoardData }) {
     <div className="flex min-h-full flex-col bg-paper">
       <ProjectHeader project={project} members={data.members} />
 
-      <div className="sticky top-0 z-20 bg-canvas-deep/85 px-8 backdrop-blur">
+      <div className="sticky top-0 z-20 bg-canvas-deep/85 px-4 sm:px-8 backdrop-blur">
         <div className="flex h-16 items-center gap-1 border-b border-line">
           <ViewTab active={view === 'board'} onClick={() => setView('board')} icon={<KanbanSquare />}>
             Kanban
@@ -98,7 +98,7 @@ function Board({ data }: { data: BoardData }) {
       </div>
 
       {!project.access.canEdit && (
-        <div className="px-8 pt-5">
+        <div className="px-4 sm:px-8 pt-5">
           <p className="flex items-center gap-2 rounded-xl border border-info/20 bg-info-soft px-4 py-2.5 text-info-ink">
             <Eye className="h-4 w-4 shrink-0" />
             Anda melihat proyek ini dalam mode baca. Gabung ke proyek untuk mengubah kartu.
@@ -116,7 +116,7 @@ function Board({ data }: { data: BoardData }) {
             onOpenCard={open}
           />
         ) : view === 'table' ? (
-          <div className="px-8 pb-10">
+          <div className="px-4 sm:px-8 pb-10">
             <TableView lists={lists} cards={cards} onOpenCard={open} />
           </div>
         ) : (
@@ -154,7 +154,7 @@ function ProjectHeader({ project, members }: { project: ProjectDTO; members: Boa
     `/projects/${project.id}/settings${section ? `?section=${section}` : ''}`;
 
   return (
-    <header className="border-b border-line bg-surface px-8 pt-7">
+    <header className="border-b border-line bg-surface px-4 sm:px-8 pt-7">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
@@ -190,8 +190,8 @@ function ProjectHeader({ project, members }: { project: ProjectDTO; members: Boa
         )}
       </div>
 
-      <div className="mt-5 flex items-end justify-between gap-4">
-        <nav aria-label="Bagian proyek" className="-mb-px flex items-center gap-7">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-x-4">
+        <nav aria-label="Bagian proyek" className="scrollbar-thin -mb-px flex max-w-full items-center gap-5 overflow-x-auto sm:gap-7 [&>*]:shrink-0">
           <HeaderTab active>Tugas</HeaderTab>
           <HeaderTab onClick={() => openChat.mutate(project.id)} badge={unread}>
             Diskusi
@@ -281,12 +281,12 @@ function BoardSummary({ cards, total, filtering }: { cards: CardSummary[]; total
 function BoardSkeleton() {
   return (
     <div className="min-h-full bg-paper">
-      <div className="space-y-4 border-b border-line bg-surface px-8 pb-4 pt-7">
+      <div className="space-y-4 border-b border-line bg-surface px-4 sm:px-8 pb-4 pt-7">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-5 w-96" />
       </div>
-      <div className="flex gap-5 px-8 pt-24">
+      <div className="flex gap-5 px-4 sm:px-8 pt-24">
         {[3, 2, 1].map((n, i) => (
           <div key={i} className={`${COLUMN_WIDTH} shrink-0 space-y-3`}>
             <Skeleton className="h-5 w-32" />

@@ -11,7 +11,7 @@ export function ProjectsIndexPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line bg-surface px-8 pb-6 pt-7">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line bg-surface px-4 sm:px-8 pb-6 pt-7">
         <div>
           <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
             <FolderKanban className="h-[22px] w-[22px] text-brand" aria-hidden />
@@ -29,7 +29,7 @@ export function ProjectsIndexPage() {
         />
       </header>
 
-      <div className="flex-1 px-8 py-6">
+      <div className="flex-1 px-4 sm:px-8 py-6">
         {projects.isPending ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {[0, 1, 2].map((i) => (

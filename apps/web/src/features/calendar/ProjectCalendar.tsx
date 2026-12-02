@@ -35,7 +35,7 @@ export function ProjectCalendar({
   }, [cards, lists, project]);
 
   return (
-    <div className="px-8 pb-10">
+    <div className="px-4 sm:px-8 pb-10">
       <CalendarWorkspace
         cal={cal}
         tasks={scheduled}

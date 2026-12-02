@@ -90,7 +90,7 @@ export function AddUserModal({ onClose }: { onClose: () => void }) {
               </div>
             )}
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Peran">
               {(id) => (
                 <Select id={id} value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>

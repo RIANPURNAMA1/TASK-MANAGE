@@ -5,7 +5,6 @@ import { isOrgAdmin } from '@nexus/shared';
 import { AppShell } from './components/layout/AppShell';
 import { EmptyState, ErrorState, PageSpinner } from './components/ui';
 import { AdminPage } from './features/admin/AdminPage';
-import { AnnouncementsPage } from './features/announcements/AnnouncementsPage';
 import { AuthCallbackPage } from './features/auth/AuthCallbackPage';
 import { useMetaQuery, useSessionBootstrap } from './features/auth/hooks';
 import { InvitePage } from './features/auth/InvitePage';
@@ -117,8 +116,6 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="/dashboard" replace /> },
               { path: '/dashboard', element: <DashboardPage /> },
-              { path: '/announcements', element: <AnnouncementsPage /> },
-              { path: '/announcements/:announcementId', element: <AnnouncementsPage /> },
               { path: '/my-tasks', element: <MyTasksPage /> },
               { path: '/calendar', element: <CalendarPage /> },
               { path: '/ai', element: <AiCenterPage /> },

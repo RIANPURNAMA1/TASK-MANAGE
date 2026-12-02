@@ -10,7 +10,7 @@ export function NotificationsPage() {
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
+    <div className="mx-auto max-w-3xl p-4 sm:p-6">
       <PageHeader
         title="Notifikasi"
         description={unread > 0 ? `${unread} belum dibaca` : 'Semua notifikasi sudah dibaca'}

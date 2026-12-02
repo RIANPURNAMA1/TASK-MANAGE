@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  ANNOUNCEMENT_SCOPES,
   DIVISION_ROLES,
   EMAIL_DIGEST_MODES,
   ORG_ROLES,
@@ -317,47 +316,6 @@ export const dashboardQuerySchema = z.object({
 });
 export type DashboardQuery = z.infer<typeof dashboardQuerySchema>;
 
-// ─── announcements ────────────────────────────────────────────────────
-
-export const createAnnouncementSchema = z
-  .object({
-    scope: z.enum(ANNOUNCEMENT_SCOPES),
-    divisionId: idSchema.optional(),
-    projectId: idSchema.optional(),
-    title: z.string().trim().min(3, 'Judul minimal 3 karakter').max(200, 'Judul maksimal 200 karakter'),
-    body: z.string().max(50_000, 'Isi pengumuman terlalu panjang'),
-    pinned: z.boolean().default(false),
-  })
-  .refine((v) => v.scope !== 'DIVISION' || v.divisionId, { message: 'Pilih divisi tujuan', path: ['divisionId'] })
-  .refine((v) => v.scope !== 'PROJECT' || v.projectId, { message: 'Pilih proyek tujuan', path: ['projectId'] });
-export type CreateAnnouncementInput = z.infer<typeof createAnnouncementSchema>;
-
-export const updateAnnouncementSchema = z
-  .object({
-    title: z.string().trim().min(3, 'Judul minimal 3 karakter').max(200, 'Judul maksimal 200 karakter'),
-    body: z.string().max(50_000, 'Isi pengumuman terlalu panjang'),
-  })
-  .partial();
-export type UpdateAnnouncementInput = z.infer<typeof updateAnnouncementSchema>;
-
-export const announcementListQuerySchema = z.object({
-  scope: z.enum(ANNOUNCEMENT_SCOPES).optional(),
-  unread: z
-    .enum(['true', 'false'])
-    .optional()
-    .transform((v) => v === 'true'),
-  q: z.string().trim().max(100).optional(),
-  cursor: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
-});
-export type AnnouncementListQuery = z.infer<typeof announcementListQuerySchema>;
-
-export const pinAnnouncementSchema = z.object({ pinned: z.boolean() });
-
-export const announcementCommentSchema = z.object({
-  body: z.string().trim().min(1, 'Komentar tidak boleh kosong').max(4000, 'Komentar maksimal 4000 karakter'),
-});
-export type AnnouncementCommentInput = z.infer<typeof announcementCommentSchema>;
 
 // ─── desktop auth (PRD §4) ────────────────────────────────────────────
 

@@ -62,7 +62,7 @@ export function CalendarPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
-      <header className="border-b border-line bg-surface px-8 pb-5 pt-7">
+      <header className="border-b border-line bg-surface px-4 sm:px-8 pb-5 pt-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
@@ -96,7 +96,7 @@ export function CalendarPage() {
             aria-label="Filter proyek"
             value={projectId ?? ''}
             onChange={(e) => cal.setParam({ project: e.target.value || null })}
-            className="w-48"
+            className="w-full sm:w-48"
           >
             <option value="">Semua proyek</option>
             {(projects.data ?? []).map((p) => (
@@ -136,7 +136,7 @@ export function CalendarPage() {
         )}
       </header>
 
-      <div className="flex-1 px-8 pb-10 pt-6">
+      <div className="flex-1 px-4 sm:px-8 pb-10 pt-6">
         <CalendarWorkspace
           cal={cal}
           tasks={tasks}

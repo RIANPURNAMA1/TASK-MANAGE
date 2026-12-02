@@ -2,7 +2,6 @@ import type { NotificationDTO } from '@nexus/shared';
 
 /** Where activating a notification leads: a chat channel or a card. */
 export function notificationPath(n: NotificationDTO): string | null {
-  if (n.data.announcementId) return `/announcements/${n.data.announcementId}`;
   if (n.data.channelId) return `/chat/${n.data.channelId}`;
   if (n.projectId && n.cardId) return `/projects/${n.projectId}?card=${n.cardId}`;
   return null;

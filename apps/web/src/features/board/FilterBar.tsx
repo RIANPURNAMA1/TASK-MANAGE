@@ -30,7 +30,7 @@ export function FilterBar({ value, onChange, members, labels }: FilterBarProps) 
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <label className="relative">
+      <label className="relative max-sm:w-full">
         <span className="sr-only">Cari kartu</span>
         <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle" />
         <input
@@ -39,7 +39,7 @@ export function FilterBar({ value, onChange, members, labels }: FilterBarProps) 
           value={value.query}
           onChange={(e) => set('query', e.target.value)}
           onKeyDown={(e) => e.key === 'Escape' && set('query', '')}
-          className="h-8 w-52 rounded-lg border border-line bg-surface pl-8 pr-2.5 text-body text-ink outline-none transition-[border-color,box-shadow,width] placeholder:text-ink-subtle hover:border-line-strong focus:w-64 focus:border-brand-border focus:ring-4 focus:ring-brand-subtle"
+          className="h-8 w-full rounded-lg sm:w-52 border border-line bg-surface pl-8 pr-2.5 text-body text-ink outline-none transition-[border-color,box-shadow,width] placeholder:text-ink-subtle hover:border-line-strong sm:focus:w-64 focus:border-brand-border focus:ring-4 focus:ring-brand-subtle"
         />
       </label>
 

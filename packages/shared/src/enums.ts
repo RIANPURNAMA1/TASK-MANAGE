@@ -29,14 +29,6 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
-export const ANNOUNCEMENT_SCOPES = ['ORGANIZATION', 'DIVISION', 'PROJECT'] as const;
-export type AnnouncementScope = (typeof ANNOUNCEMENT_SCOPES)[number];
-
-export const ANNOUNCEMENT_SCOPE_LABEL: Record<AnnouncementScope, string> = {
-  ORGANIZATION: 'Perusahaan',
-  DIVISION: 'Divisi',
-  PROJECT: 'Proyek',
-};
 
 export const CHANNEL_TYPES = ['PROJECT', 'DIRECT'] as const;
 export type ChannelType = (typeof CHANNEL_TYPES)[number];

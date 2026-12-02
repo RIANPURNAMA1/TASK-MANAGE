@@ -43,7 +43,7 @@ export function KanbanBoard({ projectId, lists, cards, canEdit, onOpenCard }: Ka
 
   return (
     <DndContext sensors={sensors} collisionDetection={kanbanCollision} {...handlers}>
-      <div className="scrollbar-thin flex min-h-full items-start gap-5 overflow-x-auto px-8 pb-10">
+      <div className="scrollbar-thin flex min-h-full items-start gap-5 overflow-x-auto px-4 sm:px-8 pb-10">
         <SortableContext items={lists.map((l) => listDndId(l.id))} strategy={horizontalListSortingStrategy}>
           {lists.map((list) => (
             <KanbanColumn

@@ -50,7 +50,7 @@ export function InvitationsSection() {
       ) : (
         <div className={ADMIN_SURFACE}>
           {invitations.data.length === 0 ? (
-            <div className="flex flex-col items-center px-6 py-12 text-center">
+            <div className="flex flex-col items-center px-4 sm:px-6 py-12 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-subtle text-brand">
                 <MailPlus className="h-5 w-5" />
               </span>
@@ -64,7 +64,7 @@ export function InvitationsSection() {
               {invitations.data.map((inv) => {
                 const status = statusOf(inv);
                 return (
-                  <li key={inv.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4 transition-colors hover:bg-canvas/70">
+                  <li key={inv.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 sm:px-6 py-4 transition-colors hover:bg-canvas/70">
                     <span
                       className={clsx(
                         'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
@@ -203,7 +203,7 @@ function InviteModal({ onClose }: { onClose: () => void }) {
           {mode === 'email' && (
             <Field label="Email">{(id) => <Input id={id} type="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Peran">
               {(id) => (
                 <Select id={id} value={role} onChange={(e) => setRole(e.target.value as OrgRole)}>

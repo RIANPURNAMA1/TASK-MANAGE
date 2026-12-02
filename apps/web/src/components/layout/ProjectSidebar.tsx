@@ -90,7 +90,7 @@ export function ProjectSidebar() {
   const toggle = (id: string) => setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <aside className="flex w-[264px] shrink-0 flex-col border-r border-line bg-surface">
+    <aside className="flex w-[min(264px,calc(100vw-7.5rem))] shrink-0 md:w-[264px] flex-col border-r border-line bg-surface">
       <div className="px-4 pb-2 pt-5">
         <button
           type="button"

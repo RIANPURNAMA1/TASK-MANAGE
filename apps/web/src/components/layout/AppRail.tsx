@@ -6,7 +6,6 @@ import {
   Folder,
   LayoutGrid,
   LogOut,
-  Megaphone,
   MessageCircle,
   Moon,
   Settings,
@@ -17,7 +16,6 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { ORG_ROLE_LABEL, isOrgAdmin } from '@nexus/shared';
-import { useAnnouncementUnread } from '../../features/announcements/hooks';
 import { useLogout } from '../../features/auth/hooks';
 import { useChatUnreadTotal } from '../../features/chat/hooks';
 import { useCurrentUser } from '../../stores/auth';
@@ -70,14 +68,12 @@ function RailLink({ entry }: { entry: RailEntry }) {
 export function AppRail() {
   const user = useCurrentUser();
   const chatUnread = useChatUnreadTotal();
-  const announcementUnread = useAnnouncementUnread();
   const openQuickTask = useUiStore((s) => s.setQuickTaskOpen);
 
   // Order and glyphs follow the reference rail: grid · chat · folder · check · bell · people · gear.
   const entries: RailEntry[] = [
     { label: 'Dashboard', to: '/dashboard', icon: <LayoutGrid /> },
     { label: 'Chat Tim', to: '/chat', icon: <MessageCircle />, badge: chatUnread },
-    { label: 'Pengumuman', to: '/announcements', icon: <Megaphone />, badge: announcementUnread },
     { label: 'Board Proyek', to: '/projects', icon: <Folder />, match: ['/projects'] },
     { label: 'Tugas Saya', to: '/my-tasks', icon: <CircleCheck /> },
     { label: 'Kalender', to: '/calendar', icon: <CalendarDays /> },
@@ -86,7 +82,7 @@ export function AppRail() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="flex w-[76px] shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-5"
+      className="flex w-[76px] shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-5 max-md:overflow-y-auto max-md:pb-6"
     >
       <NavLink
         to="/dashboard"
@@ -162,7 +158,7 @@ function ProfileMenu() {
   return (
     <Menu
       placement="side-end"
-      className="w-64"
+      className="md:w-64"
       trigger={({ toggle }) => (
         <button type="button" onClick={toggle} aria-label="Menu profil" className="rounded-full">
           <Avatar user={user} size="lg" />

@@ -35,9 +35,6 @@ const protectedRoutes: [method: 'get' | 'post' | 'patch' | 'put' | 'delete', pat
   ['get', '/api/v1/admin/users'],
   ['post', '/api/v1/admin/invitations'],
   ['get', '/api/v1/dashboard'],
-  ['get', '/api/v1/announcements'],
-  ['post', '/api/v1/announcements'],
-  ['post', '/api/v1/announcements/a1/comments'],
   ['post', '/api/v1/me/avatar'],
 ];
 

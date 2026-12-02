@@ -26,8 +26,6 @@ export function DesktopBridge() {
         } catch {
           toast.error('Kartu tidak ditemukan atau Anda tidak punya akses.');
         }
-      } else if (url.host === 'announcements' && id) {
-        navigate(`/announcements/${id}`);
       }
     });
   }, [navigate]);

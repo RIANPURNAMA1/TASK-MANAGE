@@ -55,7 +55,7 @@ export function SettingsPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
-      <header className="border-b border-line bg-surface px-8 pt-7">
+      <header className="border-b border-line bg-surface px-4 sm:px-8 pt-7">
         <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">Pengaturan akun</h1>
         <p className="mt-1.5 text-[0.875rem] text-ink-muted">Kelola profil, keamanan, dan preferensi notifikasi Anda.</p>
         <nav aria-label="Bagian pengaturan" role="tablist" className="-mb-px mt-5 flex items-center gap-7 overflow-x-auto">
@@ -82,7 +82,7 @@ export function SettingsPage() {
         </nav>
       </header>
 
-      <div className="flex-1 px-8 py-8">
+      <div className="flex-1 px-4 sm:px-8 py-8">
         <div className="max-w-3xl space-y-5">
           {section === 'profile' && <ProfileSection />}
           {section === 'security' && <SecuritySection />}

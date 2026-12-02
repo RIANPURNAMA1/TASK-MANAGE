@@ -86,7 +86,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 dark:bg-black/60 pt-[6vh] backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-2 pt-4 dark:bg-black/60 sm:p-4 sm:pt-[6vh] backdrop-blur-[2px]">
       <div className="fixed inset-0" aria-hidden onClick={onClose} />
       <div
         ref={panelRef}
@@ -96,7 +96,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         className={clsx('relative w-full rounded-modal bg-surface shadow-modal', widths[size])}
       >
         {!bare && (
-          <div className="flex items-start justify-between gap-4 border-b border-line-subtle px-5 py-4">
+          <div className="flex items-start justify-between gap-4 border-b border-line-subtle px-4 py-4 sm:px-5">
             <div>
               {title && <h2 className="text-h2 text-ink">{title}</h2>}
               {description && <p className="mt-1 text-body text-ink-muted">{description}</p>}
@@ -104,8 +104,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <CloseButton onClick={onClose} />
           </div>
         )}
-        <div className={bare ? '' : 'px-5 py-4'}>{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-line-subtle px-5 py-3">{footer}</div>}
+        <div className={bare ? '' : 'px-4 py-4 sm:px-5'}>{children}</div>
+        {footer && <div className="flex justify-end gap-2 border-t border-line-subtle px-4 py-3 sm:px-5">{footer}</div>}
       </div>
     </div>,
     document.body,

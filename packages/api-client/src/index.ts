@@ -31,12 +31,6 @@ import type {
   AdminUserDTO,
   AppMeta,
   ArchivedItems,
-  AnnouncementCommentDTO,
-  AnnouncementCommentInput,
-  AnnouncementDetail,
-  AnnouncementListQuery,
-  AnnouncementPage,
-  AnnouncementTargets,
   AttachmentDTO,
   AvatarUploadInput,
   CalendarQuery,
@@ -46,7 +40,6 @@ import type {
   CardDetail,
   CardSummary,
   ChangePasswordInput,
-  CreateAnnouncementInput,
   DesktopExchangeInput,
   DashboardDTO,
   ChannelDetail,
@@ -96,7 +89,6 @@ import type {
   UpdateCardInput,
   UpdateChecklistItemInput,
   UpdateCommentInput,
-  UpdateAnnouncementInput,
   UpdateDivisionInput,
   UpdateMeInput,
   UpdateProjectInput,
@@ -148,31 +140,6 @@ export function createApiClient(options: HttpClientOptions) {
         http.post<AcceptInvitationResult>(`/invitations/${token}/accept`, input, { anonymous: true }),
     },
 
-    announcements: {
-      list: (query: Partial<Omit<AnnouncementListQuery, 'unread'>> & { unread?: boolean }) =>
-        http.get<AnnouncementPage>('/announcements', {
-          scope: query.scope,
-          q: query.q || undefined,
-          cursor: query.cursor,
-          limit: query.limit,
-          unread: query.unread ? 'true' : undefined,
-        }),
-      unreadCount: () => http.get<{ count: number }>('/announcements/unread-count'),
-      targets: () => http.get<AnnouncementTargets>('/announcements/targets'),
-      get: (id: string) => http.get<AnnouncementDetail>(`/announcements/${id}`),
-      create: (input: CreateAnnouncementInput) => http.post<AnnouncementDetail>('/announcements', input),
-      update: (id: string, input: UpdateAnnouncementInput) => http.patch<AnnouncementDetail>(`/announcements/${id}`, input),
-      remove: (id: string) => http.delete(`/announcements/${id}`),
-      pin: (id: string, pinned: boolean) => http.post<AnnouncementDetail>(`/announcements/${id}/pin`, { pinned }),
-      markRead: (id: string) => http.post<void>(`/announcements/${id}/read`),
-      markAllRead: () => http.post<void>('/announcements/read-all'),
-      comments: (id: string) => http.get<AnnouncementCommentDTO[]>(`/announcements/${id}/comments`),
-      addComment: (id: string, input: AnnouncementCommentInput) =>
-        http.post<AnnouncementCommentDTO>(`/announcements/${id}/comments`, input),
-      editComment: (commentId: string, input: AnnouncementCommentInput) =>
-        http.patch<AnnouncementCommentDTO>(`/announcement-comments/${commentId}`, input),
-      removeComment: (commentId: string) => http.delete(`/announcement-comments/${commentId}`),
-    },
 
     dashboard: {
       get: (tz?: string) => http.get<DashboardDTO>('/dashboard', { tz }),

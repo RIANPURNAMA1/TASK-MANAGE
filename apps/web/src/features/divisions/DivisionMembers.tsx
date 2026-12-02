@@ -45,7 +45,7 @@ export function DivisionMembers({ division }: { division: DivisionDTO }) {
       >
         <ul className="divide-y divide-line-subtle">
           {rows.map(({ user, role, orgRole }) => (
-            <li key={user.id} className="group flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3.5 transition-colors hover:bg-canvas/70">
+            <li key={user.id} className="group flex flex-wrap items-center gap-x-4 gap-y-2 px-4 sm:px-6 py-3.5 transition-colors hover:bg-canvas/70">
               <Avatar user={user} size="lg" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 truncate text-[0.875rem] font-semibold text-ink">

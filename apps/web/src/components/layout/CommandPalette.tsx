@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
-import { CheckSquare, FolderKanban, LayoutDashboard, LayoutGrid, Megaphone, Search, Settings } from 'lucide-react';
+import { CheckSquare, FolderKanban, LayoutDashboard, LayoutGrid, Search, Settings } from 'lucide-react';
 import { useProjectsQuery } from '../../features/projects/hooks';
 import { useUiStore } from '../../stores/ui';
 import { Modal } from '../ui';
@@ -18,7 +18,6 @@ interface Command {
 const STATIC: Command[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard />, to: '/dashboard' },
   { id: 'my-tasks', label: 'My Tasks', icon: <CheckSquare />, to: '/my-tasks' },
-  { id: 'announcements', label: 'Pengumuman', icon: <Megaphone />, to: '/announcements' },
   { id: 'divisions', label: 'Divisi & Proyek', icon: <LayoutGrid />, to: '/divisions' },
   { id: 'settings', label: 'Pengaturan akun', icon: <Settings />, to: '/settings' },
 ];

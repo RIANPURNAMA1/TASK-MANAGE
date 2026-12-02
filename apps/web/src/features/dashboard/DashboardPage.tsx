@@ -9,7 +9,6 @@ import { Button, ErrorState, Menu, MenuItem, Skeleton } from '../../components/u
 import { api } from '../../lib/api';
 import { qk } from '../../lib/queryKeys';
 import { useCurrentUser } from '../../stores/auth';
-import { AnnouncementsPanel } from './AnnouncementsPanel';
 import { downloadCsv } from './csv';
 import {
   ActivityFeed,
@@ -59,7 +58,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
-      <header className="border-b border-line bg-surface px-8 pb-6 pt-7">
+      <header className="border-b border-line bg-surface px-4 sm:px-8 pb-6 pt-7">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[0.8125rem] font-medium text-ink-subtle">{format(now, 'EEEE, d MMMM yyyy', { locale: id })}</p>
@@ -102,7 +101,7 @@ export function DashboardPage() {
         </div>
       </header>
 
-      <div className="flex-1 px-8 py-6">
+      <div className="flex-1 px-4 sm:px-8 py-6">
         {dashboard.isPending ? (
           <DashboardSkeleton />
         ) : dashboard.isError ? (
@@ -168,7 +167,6 @@ function TeamDashboard({ data }: { data: DashboardDTO }) {
         </div>
 
         <div className="min-w-0 space-y-5">
-          <AnnouncementsPanel />
 
           <Panel
             title="Tugas Anda"
@@ -232,7 +230,6 @@ function PersonalDashboard({ data }: { data: DashboardDTO }) {
         </div>
 
         <div className="min-w-0 space-y-5">
-          <AnnouncementsPanel />
 
           <Panel title="Ringkasan proyek" description={data.scopeLabel}>
             <dl className="grid grid-cols-2 gap-3">

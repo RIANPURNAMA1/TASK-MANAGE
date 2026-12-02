@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import type { ServerToClientEvents } from '@nexus/shared';
 import { platform } from '@nexus/platform';
 import { invalidateCardViews, removeCard, removeList, setLabels, upsertCard, upsertList } from '../features/board/cache';
+import { useNotificationPopups } from '../features/notifications/popupStore';
 import { prependNotification } from '../features/notifications/hooks';
 import { notificationPath, notificationText } from '../features/notifications/notificationText';
 import { useAuthStore } from '../stores/auth';
@@ -12,8 +13,8 @@ import { api } from './api';
 import { qk } from './queryKeys';
 import { socket } from './socket';
 
-/** Chat/presence events are handled by `useChatRealtime`, announcements by `useAnnouncementRealtime`, agent events by `useAgentRealtime`. */
-type CoreEvent = Exclude<keyof ServerToClientEvents, `chat:${string}` | `agent:${string}` | 'presence:changed' | 'announcement:changed'>;
+/** Chat/presence events are handled by `useChatRealtime`, agent events by `useAgentRealtime`. */
+type CoreEvent = Exclude<keyof ServerToClientEvents, `chat:${string}` | `agent:${string}` | 'presence:changed'>;
 type Handlers = { [E in CoreEvent]: ServerToClientEvents[E] };
 
 /**
@@ -48,7 +49,7 @@ export function useRealtimeSync() {
         const { title, body } = notificationText(notification);
         const path = notificationPath(notification);
         const open = () => path && navigate(path);
-        toast(title, { description: body, action: path ? { label: 'Buka', onClick: open } : undefined });
+        useNotificationPopups.getState().push({ id: notification.id, title, body, path });
         void platform.notify({ title, body, onClick: open });
       },
       'session:revoked': () => {

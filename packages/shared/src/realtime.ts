@@ -32,7 +32,6 @@ export interface ServerToClientEvents extends AgentRealtime {
   'presence:changed': (payload: { userId: string; online: boolean }) => void;
 
   /** Posted, edited, pinned, deleted or commented on — sent to everyone who can see it. */
-  'announcement:changed': (payload: { announcementId: string; deleted?: boolean }) => void;
 }
 
 export interface ClientToServerEvents {

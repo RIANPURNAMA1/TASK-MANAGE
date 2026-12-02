@@ -21,7 +21,7 @@ export function DivisionsPage() {
   const navigate = useNavigate();
 
   if (divisions.isPending) return <Skeleton className="m-8 h-64 rounded-2xl" />;
-  if (divisions.isError) return <div className="p-6"><ErrorState error={divisions.error} onRetry={() => void divisions.refetch()} /></div>;
+  if (divisions.isError) return <div className="p-4 sm:p-6"><ErrorState error={divisions.error} onRetry={() => void divisions.refetch()} /></div>;
 
   const list = divisions.data;
   const selected = list.find((d) => d.id === divisionId);
@@ -73,7 +73,7 @@ export function DivisionsPage() {
         {selected ? (
           <DivisionDetail key={selected.id} division={selected} />
         ) : (
-          <div className="p-8">
+          <div className="p-4 sm:p-8">
           <EmptyState
             icon={<Building2 />}
             title={list.length ? 'Divisi tidak ditemukan' : 'Belum ada divisi'}
@@ -106,7 +106,7 @@ function DivisionDetail({ division }: { division: DivisionDTO }) {
 
   return (
     <>
-      <header className="border-b border-line bg-surface px-8 pt-7">
+      <header className="border-b border-line bg-surface px-4 sm:px-8 pt-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
@@ -146,7 +146,7 @@ function DivisionDetail({ division }: { division: DivisionDTO }) {
         </nav>
       </header>
 
-      <div className="flex-1 px-8 py-6">
+      <div className="flex-1 px-4 sm:px-8 py-6">
         {tab === 'members' ? (
           <DivisionMembers division={division} />
         ) : projects.isPending ? (

@@ -7,7 +7,7 @@ export function AdminPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
-      <header className="border-b border-line bg-surface px-8 pt-7">
+      <header className="border-b border-line bg-surface px-4 sm:px-8 pt-7">
         <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
           <ShieldCheck className="h-[22px] w-[22px] text-brand" aria-hidden />
           Admin organisasi
@@ -20,7 +20,7 @@ export function AdminPage() {
         </nav>
       </header>
 
-      <div className="flex-1 px-8 py-6"><UsersSection /></div>
+      <div className="flex-1 px-4 sm:px-8 py-6"><UsersSection /></div>
     </div>
   );
 }

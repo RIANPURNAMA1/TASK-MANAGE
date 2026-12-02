@@ -69,7 +69,7 @@ export function DayCell({
       onClick={() => onSelect(date)}
       className={clsx(
         'group relative flex cursor-pointer flex-col gap-1 border-b border-r border-line-subtle p-1.5 transition-colors',
-        tall ? 'min-h-[360px]' : 'min-h-[124px]',
+        tall ? 'min-h-[360px]' : 'min-h-[64px] sm:min-h-[124px]',
         selected ? 'bg-brand-soft' : outside ? 'bg-canvas/60' : 'bg-surface hover:bg-canvas/70',
         dragOver && 'bg-brand-subtle ring-2 ring-inset ring-brand',
       )}
@@ -91,14 +91,20 @@ export function DayCell({
               e.stopPropagation();
               onCreate(date);
             }}
-            className="flex h-6 w-6 items-center justify-center rounded-md text-ink-subtle opacity-0 transition-opacity hover:bg-canvas-deep hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-ink-subtle max-sm:hidden opacity-0 transition-opacity hover:bg-canvas-deep hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-1">
+      {/* Phones: the month grid is too narrow for chips, so show a count; tap the day to see tasks. */}
+      {!tall && tasks.length > 0 && (
+        <span className="mx-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-subtle px-1 text-[0.6875rem] font-semibold tabular-nums text-brand sm:hidden">
+          {tasks.length}
+        </span>
+      )}
+      <div className={clsx('flex min-w-0 flex-col gap-1', !tall && 'max-sm:hidden')}>
         {shown.map((task) => (
           <TaskChip key={task.id} task={task} day={date} showTime={weekday} readOnly={readOnly} onOpen={onOpen} />
         ))}

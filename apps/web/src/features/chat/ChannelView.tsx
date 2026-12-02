@@ -24,7 +24,7 @@ export function ChannelView({ channelId }: { channelId: string }) {
 
   if (channel.isPending) {
     return (
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-4 sm:p-6">
         <Skeleton className="h-10 w-72" />
         <Skeleton className="h-16 w-2/3" />
         <Skeleton className="ml-auto h-16 w-1/2" />
@@ -33,7 +33,7 @@ export function ChannelView({ channelId }: { channelId: string }) {
   }
   if (channel.isError) {
     return (
-      <div className="m-auto w-full max-w-md p-6">
+      <div className="m-auto w-full max-w-md p-4 sm:p-6">
         <ErrorState error={channel.error} onRetry={() => void channel.refetch()} />
       </div>
     );

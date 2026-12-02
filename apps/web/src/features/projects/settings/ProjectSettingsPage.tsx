@@ -30,11 +30,11 @@ export function ProjectSettingsPage() {
   const setSection = (next: Section) => setParams({ section: next }, { replace: true });
 
   if (project.isPending) return <Skeleton className="m-6 h-64" />;
-  if (project.isError) return <div className="p-6"><ErrorState error={project.error} /></div>;
+  if (project.isError) return <div className="p-4 sm:p-6"><ErrorState error={project.error} /></div>;
 
   const p = project.data;
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <div className="mx-auto max-w-4xl p-4 sm:p-6">
       <Link to={`/projects/${p.id}`} className="mb-3 inline-flex items-center gap-1.5 font-medium text-ink-muted hover:text-brand">
         <ArrowLeft className="h-4 w-4" /> Kembali ke board
       </Link>

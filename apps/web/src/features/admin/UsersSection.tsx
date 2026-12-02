@@ -93,7 +93,7 @@ export function UsersSection() {
             <tbody>
               {users.data.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[0.875rem] text-ink-subtle">
+                  <td colSpan={6} className="px-4 sm:px-6 py-12 text-center text-[0.875rem] text-ink-subtle">
                     {q ? `Tidak ada pengguna yang cocok dengan “${q}”.` : 'Tidak ada pengguna.'}
                   </td>
                 </tr>

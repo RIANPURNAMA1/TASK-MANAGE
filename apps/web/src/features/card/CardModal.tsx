@@ -32,7 +32,7 @@ export function CardModal() {
           <div className="flex h-14 shrink-0 items-center justify-end border-b border-line px-4">
             <CloseButton onClick={close} />
           </div>
-          <div className="mx-auto w-full max-w-xl p-8">
+          <div className="mx-auto w-full max-w-xl p-4 sm:p-8">
             <ErrorState error={card.error} />
           </div>
         </div>
@@ -308,14 +308,14 @@ function CardSkeleton({ onClose }: { onClose: () => void }) {
         <Skeleton className="h-4 w-48" />
       </div>
       <div className="grid flex-1 md:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="mx-auto w-full max-w-[860px] space-y-4 px-10 py-8">
+        <div className="mx-auto w-full max-w-[860px] space-y-4 px-4 sm:px-10 py-8">
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-8 w-3/4" />
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-32" />
           <Skeleton className="h-24" />
         </div>
-        <div className="space-y-4 border-l border-line bg-canvas p-6">
+        <div className="space-y-4 border-l border-line bg-canvas p-4 sm:p-6">
           {[0, 1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-8" />
           ))}

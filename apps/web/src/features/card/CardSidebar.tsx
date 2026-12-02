@@ -154,7 +154,7 @@ export function CardSidebar({ card, board }: { card: CardDetail; board: BoardDat
         </Property>
       </div>
 
-      <div className="mt-auto space-y-3 border-t border-line px-6 py-5 text-[0.8125rem]">
+      <div className="mt-auto space-y-3 border-t border-line px-4 sm:px-6 py-5 text-[0.8125rem]">
         <div className="flex items-center gap-2.5">
           <Avatar user={card.createdBy} size="md" />
           <div className="min-w-0">
