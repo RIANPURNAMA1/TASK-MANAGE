@@ -82,15 +82,15 @@ export function AppRail() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="flex w-[76px] shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-5 max-md:overflow-y-auto max-md:pb-6"
+      className="flex w-[76px] shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-5 max-md:overflow-y-auto max-md:pb-6 short:gap-1 short:py-3 tiny:overflow-y-auto"
     >
       <NavLink
         to="/dashboard"
         aria-label={`${user.organization.name} — beranda`}
         title={user.organization.name}
-        className="mb-4 flex h-12 w-12 items-center justify-center rounded-full transition-transform hover:scale-105"
+        className="mb-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105 short:mb-2 short:h-9 short:w-9"
       >
-        <img src={logoMark} alt="" className="h-12 w-12 select-none" draggable={false} />
+        <img src={logoMark} alt="" className="h-12 w-12 select-none short:h-9 short:w-9" draggable={false} />
       </NavLink>
 
       {entries.map((entry) => (
@@ -103,7 +103,7 @@ export function AppRail() {
       )}
       <RailLink entry={{ label: 'Pengaturan', to: '/settings', icon: <Settings /> }} />
 
-      <div className="mt-auto flex flex-col items-center gap-3">
+      <div className="mt-auto flex flex-col items-center gap-3 pt-2 short:gap-2 short:pt-1">
         <AgentToggle />
         <ThemeToggle />
         <Tooltip content="Buat tugas baru (Ctrl+K untuk mencari)" side="right">
@@ -111,7 +111,7 @@ export function AppRail() {
             type="button"
             onClick={() => openQuickTask(true)}
             aria-label="Buat tugas baru"
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-white shadow-[0_6px_16px_-6px_rgba(38,82,160,0.6)] transition-colors hover:bg-brand-hover [&_svg]:h-5 [&_svg]:w-5"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white short:h-9 short:w-9 shadow-[0_6px_16px_-6px_rgba(38,82,160,0.6)] transition-colors hover:bg-brand-hover [&_svg]:h-5 [&_svg]:w-5"
           >
             <SquarePen />
           </button>
@@ -160,8 +160,8 @@ function ProfileMenu() {
       placement="side-end"
       className="md:w-64"
       trigger={({ toggle }) => (
-        <button type="button" onClick={toggle} aria-label="Menu profil" className="rounded-full">
-          <Avatar user={user} size="lg" />
+        <button type="button" onClick={toggle} aria-label="Menu profil" className="shrink-0 rounded-full">
+          <Avatar user={user} size="lg" className="short:h-9 short:w-9" />
         </button>
       )}
     >

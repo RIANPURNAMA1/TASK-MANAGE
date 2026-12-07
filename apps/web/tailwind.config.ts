@@ -86,6 +86,12 @@ export default {
         subnav: '260px',
         drawer: '340px',
       },
+      screens: {
+        // Laptop-height viewports: the icon rail switches to its compact size.
+        short: { raw: '(max-height: 860px)' },
+        // Below this even the compact rail does not fit, so it scrolls.
+        tiny: { raw: '(max-height: 619px)' },
+      },
     },
   },
   plugins: [],
