@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE `checklistitem` ADD COLUMN `agentKey` VARCHAR(64) NULL,
+ALTER TABLE `ChecklistItem` ADD COLUMN `agentKey` VARCHAR(64) NULL,
     ADD COLUMN `createdByAgentId` VARCHAR(191) NULL;
 
 -- CreateTable
