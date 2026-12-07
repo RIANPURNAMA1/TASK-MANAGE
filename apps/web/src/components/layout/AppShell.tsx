@@ -83,9 +83,10 @@ export function AppShell() {
       <div
         className={clsx(
           'fixed inset-y-0 left-0 z-50 flex max-w-[calc(100vw-2.5rem)] bg-surface shadow-modal',
-          'md:visible md:static md:z-auto md:max-w-none md:translate-x-0 md:shadow-none',
-          // No transform while open: it would trap the `fixed` popovers of the rail inside the drawer.
-          !drawerOpen && 'invisible -translate-x-full',
+          'md:static md:z-auto md:max-w-none md:shadow-none',
+          // Transform only on mobile while closed. Any transform (even md:translate-x-0) creates a
+          // stacking context, so <main> would paint over the rail's tooltips and trap `fixed` popovers.
+          !drawerOpen && 'max-md:invisible max-md:-translate-x-full',
         )}
       >
         <AppRail />

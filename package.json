@@ -18,6 +18,8 @@
     "db:migrate": "npm run migrate:dev -w @nexus/db",
     "db:deploy": "npm run migrate:deploy -w @nexus/db",
     "db:seed": "npm run seed -w @nexus/db",
+    "db:seed:roles": "npm run seed:roles -w @nexus/db",
+    "db:reset": "npm run reset -w @nexus/db",
     "db:studio": "npm run studio -w @nexus/db",
     "desktop:dev": "npm run desktop:dev -w @nexus/desktop",
     "desktop:build": "npm run desktop:build -w @nexus/desktop"

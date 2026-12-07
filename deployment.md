@@ -182,6 +182,16 @@ AGENT_ENCRYPTION_KEY=<hasil-openssl-3>
 AGENT_PRICING_JSON=
 AGENT_MAX_RUN_COST_USD=0.5
 AGENT_MAX_STEPS=12
+
+# ── WhatsApp gateway (Baileys, tidak resmi) — lihat 14.4 ───────────────────
+WHATSAPP_ENABLED=true
+WHATSAPP_AUTH_DIR=/var/www/workbase-data/whatsapp-auth
+
+# ── Unduhan aplikasi desktop di dashboard ───────────────────────────────────
+# Link installer .exe (mis. asset GitHub Release). Kosong = tombol unduh disembunyikan,
+# kecuali ada *-setup.exe di DESKTOP_INSTALLER_DIR.
+DESKTOP_DOWNLOAD_URL=
+# DESKTOP_INSTALLER_DIR=/var/www/workbase-data/desktop
 ```
 
 Lindungi file environment:
@@ -205,6 +215,8 @@ Poin penting:
 | `SMTP_HOST` | Kalau kosong, email tidak dikirim — hanya dicetak ke log API. |
 | `AGENT_ENCRYPTION_KEY` | Kalau diganti/dihapus, key penyedia yang tersimpan dari UI tidak bisa didekripsi (API menulis peringatan di log dan memakai key `.env` bila ada). Kalau kosong, key diturunkan dari `JWT_ACCESS_SECRET`. **Tetapkan sekali.** |
 | `AGENT_ENABLED` | Kill switch global. `false` + restart mematikan fitur agent. |
+| `WHATSAPP_AUTH_DIR` | **Isi eksplisit** (alasan sama dengan `STORAGE_LOCAL_DIR`). Berisi kunci perangkat WhatsApp: jangan dihapus saat redeploy, ikutkan di backup, jangan dibagikan. |
+| `DESKTOP_DOWNLOAD_URL` / `DESKTOP_INSTALLER_DIR` | Installer Windows tidak bisa di-build di VPS Linux. Isi URL rilis, atau unggah `*-setup.exe` ke folder dan isi `DESKTOP_INSTALLER_DIR` secara eksplisit. |
 
 ## 6. Setup database MySQL
 
@@ -635,6 +647,7 @@ Backup harian otomatis (`crontab -e`):
 Yang perlu dicadangkan juga:
 
 - **`/var/www/workbase-data/uploads`** (kalau `STORAGE_DRIVER=local`).
+- **`/var/www/workbase-data/whatsapp-auth`** (sesi WhatsApp; tanpa ini harus scan QR ulang).
 - **`.env`** — terutama `AGENT_ENCRYPTION_KEY` (dan `JWT_ACCESS_SECRET` bila key agent diturunkan
   darinya): tanpa itu, key penyedia LLM di dalam dump tidak bisa didekripsi saat restore. **Simpan
   terpisah dari dump database**, jangan di folder yang sama.
@@ -704,6 +717,32 @@ Batas yang perlu diketahui:
 | 8 | Firewall keluar | `curl -m 5 http://169.254.169.254/` gagal; `curl -I https://example.com` berhasil |
 | 9 | Restart aman | `pm2 restart workbase-api` → pulih < 5 detik |
 | 10 | Reboot | `reboot`, tunggu, `pm2 status` harus `online` tanpa dijalankan manual |
+| 11 | WhatsApp | Admin → WhatsApp: status **Terhubung**; tombol tes ✈ sampai ke grup; geser kartu → pesan masuk dalam beberapa detik |
+
+### 14.4 WhatsApp gateway (notifikasi grup)
+
+Memakai Baileys (protokol WhatsApp Web, **tidak resmi**): pakai **nomor khusus bot**, karena nomor
+bisa diblokir WhatsApp. Hanya mengirim keluar; pesan masuk tidak dibaca.
+
+1. Siapkan folder sesi lalu isi `.env` (lihat langkah 5), kemudian restart:
+   ```bash
+   mkdir -p /var/www/workbase-data/whatsapp-auth && chmod 700 /var/www/workbase-data/whatsapp-auth
+   pm2 restart workbase-api
+   ```
+2. Login sebagai Owner/Admin → **Admin organisasi → WhatsApp → Hubungkan WhatsApp**, lalu scan QR dari
+   HP nomor bot (*Perangkat tertaut → Tautkan perangkat*).
+3. Masukkan nomor bot ke grup-grup WhatsApp, klik **Muat ulang grup**, lalu pilih grup untuk tiap
+   proyek dan grup **Pengumuman proyek baru**. Uji dengan tombol ✈.
+
+Catatan:
+
+- Sesi tersimpan di `WHATSAPP_AUTH_DIR`, jadi `pm2 restart`/redeploy/reboot **tidak** perlu scan ulang.
+  Scan ulang hanya bila perangkat diputus dari HP atau folder itu hilang.
+- **Satu proses saja** yang boleh `WHATSAPP_ENABLED=true` (sudah begitu dengan PM2 fork 1 instance).
+  Jangan menjalankan instance lokal dengan sesi yang sama: keduanya saling memutus.
+- Butuh koneksi keluar HTTPS/WSS ke server WhatsApp (`*.whatsapp.net`, `web.whatsapp.com`). Aturan
+  nftables di langkah 11 tidak menghalanginya.
+- Pantau: `pm2 logs workbase-api --lines 100 | grep -i whatsapp`.
 
 ## 15. Aplikasi desktop (Tauri)
 

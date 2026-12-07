@@ -31,4 +31,7 @@ export const qk = {
   adminUsers: (filter: { q?: string; status?: string }) => ['admin', 'users', filter] as const,
   adminUsersAll: ['admin', 'users'] as const,
   invitations: ['admin', 'invitations'] as const,
+  whatsappStatus: ['admin', 'whatsapp', 'status'] as const,
+  whatsappGroups: ['admin', 'whatsapp', 'groups'] as const,
+  whatsappProjects: ['admin', 'whatsapp', 'projects'] as const,
 };

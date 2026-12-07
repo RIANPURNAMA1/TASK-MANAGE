@@ -15,6 +15,7 @@ import { adminRouter } from './modules/admin/admin.routes';
 import { agentsRouter } from './modules/agents/agents.routes';
 import { attachmentsRouter } from './modules/attachments/attachments.routes';
 import { authRouter } from './modules/auth/auth.routes';
+import { downloadsRouter } from './modules/downloads/downloads.routes';
 import { boardRouter } from './modules/board/board.routes';
 import { chatRouter } from './modules/chat/chat.routes';
 import { commentsRouter } from './modules/comments/comments.routes';
@@ -63,6 +64,7 @@ export function createApp() {
   // Public
   api.use(authRouter);
   api.use(invitationsRouter);
+  api.use(downloadsRouter);
 
   // Authenticated
   api.use(authenticate);

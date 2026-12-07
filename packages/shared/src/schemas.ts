@@ -335,3 +335,13 @@ export const desktopExchangeSchema = z.object({
   verifier: z.string().regex(/^[A-Za-z0-9_-]{43,128}$/),
 });
 export type DesktopExchangeInput = z.infer<typeof desktopExchangeSchema>;
+
+/** A WhatsApp group JID (e.g. 120363012345678901@g.us), or null to switch notifications off. */
+export const whatsappGroupSchema = z.object({
+  jid: z
+    .string()
+    .trim()
+    .regex(/^[\d-]+@g\.us$/, 'Grup WhatsApp tidak valid')
+    .nullable(),
+});
+export type WhatsappGroupInput = z.input<typeof whatsappGroupSchema>;

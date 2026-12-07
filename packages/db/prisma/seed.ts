@@ -3,6 +3,9 @@
  * divisions and a populated Engineering board. Refuses to run on a non-empty database.
  *
  * Every account uses the password `password123`.
+ *
+ * `--roles-only` (npm run db:seed:roles): only the organization, the users for every role and
+ * their division memberships — no demo project, board or cards.
  */
 import { hash } from '@node-rs/argon2';
 import { positionAfter, type OrgRole } from '@nexus/shared';
@@ -10,6 +13,7 @@ import { PrismaClient, type Priority } from '@prisma/client';
 
 const prisma = new PrismaClient();
 const PASSWORD = 'password123';
+const ROLES_ONLY = process.argv.includes('--roles-only');
 const day = (n: number) => new Date(Date.now() + n * 24 * 3600 * 1000);
 
 async function main() {
@@ -70,6 +74,11 @@ async function main() {
     },
   });
   await prisma.division.create({ data: { orgId: org.id, name: 'HR', color: '#10B981' } });
+
+  if (ROLES_ONLY) {
+    console.log(`Seeded roles only. Log in with any of: ${people.map((p) => `${p.email} (${p.role})`).join(', ')} / ${PASSWORD}`);
+    return;
+  }
 
   const project = await prisma.project.create({
     data: {

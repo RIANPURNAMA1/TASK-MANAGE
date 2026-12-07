@@ -49,6 +49,14 @@ export function useAdminUserMutations() {
       },
       onError,
     }),
+    remove: useMutation({
+      mutationFn: (id: string) => api.admin.deleteUser(id),
+      onSuccess: () => {
+        refresh();
+        toast.success('Pengguna dihapus.');
+      },
+      onError,
+    }),
     revokeSessions: useMutation({
       mutationFn: (id: string) => api.admin.revokeSessions(id),
       onSuccess: () => {

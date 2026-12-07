@@ -1,4 +1,4 @@
-import { prisma, toUserSummary, userSummarySelect, type Prisma, type Tx } from '@nexus/db';
+import { Prisma, prisma, toUserSummary, userSummarySelect, type Tx } from '@nexus/db';
 import { canAssignOrgRole, type AdminUserDTO, type CreateUserInput, type OrgRole } from '@nexus/shared';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors';
 import type { Actor } from '../access/actor';
@@ -200,4 +200,55 @@ export async function revokeSessionsOf(actor: Actor, userId: string, ip: string 
   await requireManageableUser(actor, userId);
   await revokeUserSessions(userId);
   await writeAudit(actor, 'user.sessions_revoked', 'User', userId, {}, ip);
+}
+
+export type DeleteUserMode = 'deleted' | 'anonymized';
+
+/**
+ * Removes a user from the organization for good.
+ *
+ * A user with no history (never created cards, comments, messages, files, audit entries…) is
+ * deleted outright. Otherwise the database refuses (those rows keep a required author), so the
+ * account is anonymized instead: name/email/password/Google link are wiped, the email is freed
+ * for re-use, every membership, assignment, session and the Personal Agent are removed, and the
+ * work they authored stays, credited to "Pengguna terhapus".
+ */
+export async function deleteUser(actor: Actor, userId: string, ip: string | null): Promise<DeleteUserMode> {
+  await requireManageableUser(actor, userId);
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, name: true } });
+
+  let mode: DeleteUserMode = 'deleted';
+  try {
+    await prisma.user.delete({ where: { id: userId } });
+  } catch (err) {
+    const fkBlocked = err instanceof Prisma.PrismaClientKnownRequestError && (err.code === 'P2003' || err.code === 'P2014');
+    if (!fkBlocked) throw err;
+    mode = 'anonymized';
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          name: 'Pengguna terhapus',
+          email: `deleted-${userId}@deleted.invalid`,
+          passwordHash: null,
+          googleId: null,
+          avatarUrl: null,
+          deactivatedAt: new Date(),
+        },
+      });
+      await tx.session.deleteMany({ where: { userId } });
+      await tx.userToken.deleteMany({ where: { userId } });
+      await tx.cardAssignee.deleteMany({ where: { userId } });
+      await tx.projectMember.deleteMany({ where: { userId } });
+      await tx.projectMute.deleteMany({ where: { userId } });
+      await tx.divisionMember.deleteMany({ where: { userId } });
+      await tx.channelMember.deleteMany({ where: { userId } });
+      await tx.notification.deleteMany({ where: { userId } });
+      await tx.personalAgent.deleteMany({ where: { userId } });
+      await tx.orgMember.deleteMany({ where: { userId } });
+    });
+  }
+
+  await writeAudit(actor, 'user.deleted', 'User', userId, { email: user.email, name: user.name, mode }, ip);
+  return mode;
 }

@@ -93,6 +93,9 @@ import type {
   UpdateMeInput,
   UpdateProjectInput,
   UserSummary,
+  WhatsappGroupDTO,
+  WhatsappProjectDTO,
+  WhatsappStatusDTO,
 } from '@nexus/shared';
 import { HttpClient, type HttpClientOptions } from './http';
 
@@ -341,6 +344,18 @@ export function createApiClient(options: HttpClientOptions) {
         http.post<AdminUserDTO>(`/admin/users/${id}/deactivate`, input),
       reactivate: (id: string) => http.post<AdminUserDTO>(`/admin/users/${id}/reactivate`),
       revokeSessions: (id: string) => http.post<void>(`/admin/users/${id}/revoke-sessions`),
+      whatsapp: {
+        status: () => http.get<WhatsappStatusDTO>('/admin/whatsapp'),
+        connect: () => http.post<WhatsappStatusDTO>('/admin/whatsapp/connect'),
+        logout: () => http.post<WhatsappStatusDTO>('/admin/whatsapp/logout'),
+        groups: () => http.get<WhatsappGroupDTO[]>('/admin/whatsapp/groups'),
+        setAnnounceGroup: (jid: string | null) => http.put<void>('/admin/whatsapp/announce-group', { jid }),
+        projects: () => http.get<WhatsappProjectDTO[]>('/admin/whatsapp/projects'),
+        setProjectGroup: (projectId: string, jid: string | null) =>
+          http.put<void>(`/admin/whatsapp/projects/${projectId}`, { jid }),
+        test: (jid: string) => http.post<void>('/admin/whatsapp/test', { jid }),
+      },
+      deleteUser: (id: string) => http.delete<{ mode: 'deleted' | 'anonymized' }>(`/admin/users/${id}`),
       invitations: () => http.get<InvitationDTO[]>('/admin/invitations'),
       invite: (input: CreateInvitationInput) =>
         http.post<CreateInvitationResponse>('/admin/invitations', input),

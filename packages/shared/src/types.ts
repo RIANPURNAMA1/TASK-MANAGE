@@ -57,6 +57,8 @@ export interface SessionDTO {
 
 export interface AppMeta {
   minDesktopVersion: string;
+  /** True when GET /downloads/desktop serves (or redirects to) a desktop installer. */
+  desktopDownloadAvailable: boolean;
   googleEnabled: boolean;
   setupRequired: boolean;
 }
@@ -468,3 +470,30 @@ export interface DashboardDTO {
   org: DashboardOrgHealth | null;
 }
 
+
+// ─── WhatsApp gateway ─────────────────────────────────────────────────
+
+export type WhatsappState = 'disabled' | 'disconnected' | 'connecting' | 'qr' | 'connected';
+
+export interface WhatsappStatusDTO {
+  state: WhatsappState;
+  /** PNG data URL of the pairing QR while `state === 'qr'`. */
+  qrDataUrl: string | null;
+  /** Linked phone number (digits only) once connected. */
+  phone: string | null;
+  /** Group that hears about new projects that have no group of their own yet. */
+  announceGroupJid: string | null;
+}
+
+export interface WhatsappGroupDTO {
+  jid: string;
+  name: string;
+  size: number;
+}
+
+export interface WhatsappProjectDTO {
+  id: string;
+  name: string;
+  divisionName: string;
+  waGroupJid: string | null;
+}

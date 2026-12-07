@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { actorOf, clientIp, param, parseBody, parseQuery } from '../../lib/http';
 import { requireOrgAdmin } from '../access/access.service';
 import { createInvitation, listInvitations, revokeInvitation } from '../invitations/invitations.service';
-import { createUser, deactivateUser, listUsers, reactivateUser, revokeSessionsOf, setOrgRole } from './admin.service';
+import { whatsappRouter } from '../whatsapp/whatsapp.routes';
+import { createUser, deactivateUser, deleteUser, listUsers, reactivateUser, revokeSessionsOf, setOrgRole } from './admin.service';
 
 /** Owner/Admin only. Every handler re-checks the role in its service as well. */
 export const adminRouter = Router();
@@ -18,6 +19,8 @@ const usersQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   status: z.enum(['active', 'deactivated']).optional(),
 });
+
+adminRouter.use('/whatsapp', whatsappRouter);
 
 adminRouter.get('/users', async (req, res) => {
   res.json(await listUsers(actorOf(req), parseQuery(usersQuerySchema, req)));
@@ -44,6 +47,10 @@ adminRouter.post('/users/:id/reactivate', async (req, res) => {
 adminRouter.post('/users/:id/revoke-sessions', async (req, res) => {
   await revokeSessionsOf(actorOf(req), param(req, 'id'), clientIp(req));
   res.status(204).end();
+});
+
+adminRouter.delete('/users/:id', async (req, res) => {
+  res.json({ mode: await deleteUser(actorOf(req), param(req, 'id'), clientIp(req)) });
 });
 
 adminRouter.get('/invitations', async (req, res) => {

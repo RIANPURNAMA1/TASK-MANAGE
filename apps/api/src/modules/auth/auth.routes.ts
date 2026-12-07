@@ -15,6 +15,7 @@ import { AppError } from '../../lib/errors';
 import { actorOf, clientIp, param, parseBody, parseQuery } from '../../lib/http';
 import { logger } from '../../lib/logger';
 import { authenticate } from '../../middleware/authenticate';
+import { isDesktopDownloadAvailable } from '../downloads/downloads.service';
 import {
   forgotPassword,
   isSetupRequired,
@@ -53,6 +54,7 @@ const GOOGLE_ERROR_CODES = new Set(['not_invited', 'deactivated', 'unverified_em
 authRouter.get('/meta', async (_req, res) => {
   const meta: AppMeta = {
     minDesktopVersion: env.MIN_DESKTOP_VERSION,
+    desktopDownloadAvailable: await isDesktopDownloadAvailable(),
     googleEnabled: config.googleEnabled,
     setupRequired: await isSetupRequired(),
   };

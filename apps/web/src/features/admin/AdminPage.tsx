@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { ShieldCheck, Users } from 'lucide-react';
+import { MessageCircle, ShieldCheck, Users } from 'lucide-react';
 import { UsersSection } from './UsersSection';
+import { WhatsappSection } from './WhatsappSection';
 
 export function AdminPage() {
+  const [tab, setTab] = useState<'users' | 'whatsapp'>('users');
 
   return (
     <div className="flex min-h-full flex-col bg-paper">
@@ -12,15 +14,18 @@ export function AdminPage() {
           <ShieldCheck className="h-[22px] w-[22px] text-brand" aria-hidden />
           Admin organisasi
         </h1>
-        <p className="mt-2 text-[0.875rem] text-ink-muted">Tambah dan kelola pengguna serta peran.</p>
+        <p className="mt-2 text-[0.875rem] text-ink-muted">Kelola pengguna, peran, dan notifikasi WhatsApp.</p>
         <nav aria-label="Bagian admin" role="tablist" className="-mb-px mt-5 flex items-center gap-7">
-          <HeaderTab active onClick={() => undefined} icon={<Users />}>
+          <HeaderTab active={tab === 'users'} onClick={() => setTab('users')} icon={<Users />}>
             Pengguna
+          </HeaderTab>
+          <HeaderTab active={tab === 'whatsapp'} onClick={() => setTab('whatsapp')} icon={<MessageCircle />}>
+            WhatsApp
           </HeaderTab>
         </nav>
       </header>
 
-      <div className="flex-1 px-4 sm:px-8 py-6"><UsersSection /></div>
+      <div className="flex-1 px-4 sm:px-8 py-6">{tab === 'users' ? <UsersSection /> : <WhatsappSection />}</div>
     </div>
   );
 }

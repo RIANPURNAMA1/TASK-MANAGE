@@ -1,5 +1,6 @@
 import { prisma, toUserSummary, userSummarySelect, type Prisma, type Tx } from '@nexus/db';
 import type { ActivityDTO, Paginated } from '@nexus/shared';
+import { queueActivityForWhatsapp } from '../whatsapp/whatsapp.notify';
 
 export interface ActivityEntry {
   projectId: string;
@@ -14,9 +15,10 @@ export interface ActivityEntry {
 /**
  * Appends to the activity log. Must be called with the same `tx` as the change it
  * describes, so the log can never disagree with the data (PRD §7).
+ * It also hands the entry to the WhatsApp gateway, which reads it back after the commit.
  */
 export async function recordActivity(tx: Tx, entry: ActivityEntry): Promise<void> {
-  await tx.activityLog.create({
+  const row = await tx.activityLog.create({
     data: {
       projectId: entry.projectId,
       cardId: entry.cardId ?? null,
@@ -26,7 +28,10 @@ export async function recordActivity(tx: Tx, entry: ActivityEntry): Promise<void
       action: entry.action,
       diff: entry.diff ?? {},
     },
+    select: { id: true },
   });
+  // Board news for the project's WhatsApp group (no-op unless the gateway is enabled).
+  queueActivityForWhatsapp(row.id, entry.action, entry.diff);
 }
 
 /** `{ field: { from, to } }` for every field whose value actually changed. */

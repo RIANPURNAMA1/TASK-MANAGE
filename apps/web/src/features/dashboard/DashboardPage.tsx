@@ -9,6 +9,7 @@ import { Button, ErrorState, Menu, MenuItem, Skeleton } from '../../components/u
 import { api } from '../../lib/api';
 import { qk } from '../../lib/queryKeys';
 import { useCurrentUser } from '../../stores/auth';
+import { DesktopDownloadButton } from '../desktop/DesktopDownloadButton';
 import { downloadCsv } from './csv';
 import {
   ActivityFeed,
@@ -97,6 +98,7 @@ export function DashboardPage() {
               onClick={() => void dashboard.refetch()}
             />
             {data && data.scope !== 'personal' && <ExportMenu data={data} />}
+            <DesktopDownloadButton />
           </div>
         </div>
       </header>

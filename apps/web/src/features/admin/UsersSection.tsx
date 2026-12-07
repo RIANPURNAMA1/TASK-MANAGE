@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { LogOut, Monitor, MoreHorizontal, Search, UserCheck, UserPlus, UserX } from 'lucide-react';
+import { LogOut, Monitor, MoreHorizontal, Search, Trash2, UserCheck, UserPlus, UserX } from 'lucide-react';
 import {
   ORG_ROLES,
   ORG_ROLE_LABEL,
@@ -33,6 +33,7 @@ export function UsersSection() {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<'active' | 'deactivated'>('active');
   const [deactivating, setDeactivating] = useState<AdminUserDTO | null>(null);
+  const [deleting, setDeleting] = useState<AdminUserDTO | null>(null);
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export function UsersSection() {
                 </tr>
               )}
               {users.data.map((u) => (
-                <UserRow key={u.id} user={u} onDeactivate={() => setDeactivating(u)} />
+                <UserRow key={u.id} user={u} onDeactivate={() => setDeactivating(u)} onDelete={() => setDeleting(u)} />
               ))}
             </tbody>
           </table>
@@ -107,11 +108,12 @@ export function UsersSection() {
       )}
       {adding && <AddUserModal onClose={() => setAdding(false)} />}
       {deactivating && <DeactivateDialog user={deactivating} onClose={() => setDeactivating(null)} />}
+      {deleting && <DeleteDialog user={deleting} onClose={() => setDeleting(null)} />}
     </div>
   );
 }
 
-function UserRow({ user, onDeactivate }: { user: AdminUserDTO; onDeactivate: () => void }) {
+function UserRow({ user, onDeactivate, onDelete }: { user: AdminUserDTO; onDeactivate: () => void; onDelete: () => void }) {
   const me = useCurrentUser();
   const m = useAdminUserMutations();
   const isSelf = me.id === user.id;
@@ -206,6 +208,9 @@ function UserRow({ user, onDeactivate }: { user: AdminUserDTO; onDeactivate: () 
                     Nonaktifkan akun
                   </MenuItem>
                 )}
+                <MenuItem icon={<Trash2 />} danger onSelect={() => (close(), onDelete())}>
+                  Hapus pengguna
+                </MenuItem>
               </>
             )}
           </Menu>
@@ -249,6 +254,37 @@ function DeactivateDialog({ user, onClose }: { user: AdminUserDTO; onClose: () =
         )}
         <p className="text-caption text-ink-subtle">Jika kosong, task tetap ada tanpa assignee ini.</p>
       </div>
+    </ConfirmDialog>
+  );
+}
+
+function DeleteDialog({ user, onClose }: { user: AdminUserDTO; onClose: () => void }) {
+  const { remove } = useAdminUserMutations();
+  return (
+    <ConfirmDialog
+      open
+      title={`Hapus ${user.name}?`}
+      description="Tindakan ini permanen dan tidak bisa dibatalkan."
+      confirmLabel="Hapus permanen"
+      destructive
+      loading={remove.isPending}
+      onClose={onClose}
+      onConfirm={() => remove.mutate(user.id, { onSuccess: onClose })}
+    >
+      <ul className="list-disc space-y-1 pl-5 text-ink-muted">
+        <li>Akun, sesi, keanggotaan divisi/proyek/chat, dan Personal Agent-nya dihapus.</li>
+        <li>
+          Kartu, komentar, pesan, dan file yang pernah dibuatnya tetap ada, tercatat atas nama
+          “Pengguna terhapus”.
+        </li>
+        <li>Email {user.email} bisa dipakai lagi untuk akun baru.</li>
+        {user.openTaskCount > 0 && (
+          <li>
+            Ada {user.openTaskCount} task aktif yang akan kehilangan assignee ini. Ingin memindahkannya dulu? Pakai
+            “Nonaktifkan akun”.
+          </li>
+        )}
+      </ul>
     </ConfirmDialog>
   );
 }

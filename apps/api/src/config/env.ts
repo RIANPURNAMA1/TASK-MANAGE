@@ -30,6 +30,23 @@ const schema = z
     JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
     COOKIE_SECRET: z.string().min(32, 'COOKIE_SECRET must be at least 32 characters'),
     MIN_DESKTOP_VERSION: z.string().default('0.0.0'),
+    /** Optional public URL of the desktop installer (e.g. a release asset). Wins over DESKTOP_INSTALLER_DIR. */
+    DESKTOP_DOWNLOAD_URL: optional,
+    /** Folder holding the Windows NSIS installer; the newest *-setup.exe is served at /downloads/desktop. */
+    DESKTOP_INSTALLER_DIR: z
+      .string()
+      .default(path.join(repoRoot, 'apps', 'desktop', 'src-tauri', 'target', 'release', 'bundle', 'nsis')),
+
+    /**
+     * WhatsApp gateway (Baileys, unofficial). Enable on exactly ONE API process: two processes
+     * sharing one linked device kick each other off. Session files hold the device keys — keep
+     * WHATSAPP_AUTH_DIR private (it lives under the git-ignored .data folder by default).
+     */
+    WHATSAPP_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    WHATSAPP_AUTH_DIR: z.string().default(path.join(repoRoot, '.data', 'whatsapp-auth')),
 
     GOOGLE_CLIENT_ID: z.string().default(''),
     GOOGLE_CLIENT_SECRET: z.string().default(''),
