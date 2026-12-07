@@ -48,6 +48,15 @@ export function canManageDivision(f: DivisionFacts): boolean {
   return isOrgAdmin(f.orgRole) || f.divisionRole === 'LEAD';
 }
 
+/**
+ * Creating a project: whoever manages the division, plus anyone holding the Division Lead org
+ * role who belongs to the division (even as a plain member). Managing the division itself
+ * (members, settings) still needs the division's LEAD role.
+ */
+export function canCreateProjectInDivision(f: DivisionFacts): boolean {
+  return canManageDivision(f) || (f.orgRole === 'DIVISION_LEAD' && f.divisionRole !== null);
+}
+
 /** Leading a division requires at least the Division Lead org role. */
 export function canHoldDivisionRole(orgRole: OrgRole, role: DivisionRole): boolean {
   if (orgRole === 'GUEST') return false;

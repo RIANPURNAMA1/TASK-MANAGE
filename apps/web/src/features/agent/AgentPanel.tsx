@@ -31,7 +31,7 @@ export function AgentPanel() {
   return (
     <aside
       aria-label="Asisten AI"
-      className="flex h-full w-[400px] max-w-[92vw] shrink-0 flex-col border-l border-line bg-surface max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:shadow-modal"
+      className="flex h-full w-[400px] shrink-0 flex-col border-l border-line bg-surface max-md:fixed max-md:inset-0 max-md:z-40 max-md:w-full max-md:border-l-0"
     >
       <Header />
       {status.isPending ? (

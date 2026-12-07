@@ -236,7 +236,7 @@ function GroupSelect({
 }) {
   const known = value === null || groups.some((g) => g.jid === value);
   return (
-    <Select aria-label={label} className="h-9 w-64 rounded-xl" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
+    <Select aria-label={label} className="h-9 w-full rounded-xl sm:w-64" value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
       <option value="">Tidak dikirim</option>
       {!known && <option value={value!}>(grup tidak ditemukan, bot sudah keluar?)</option>}
       {groups.map((g) => (

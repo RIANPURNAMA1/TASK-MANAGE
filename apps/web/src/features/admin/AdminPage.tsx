@@ -15,7 +15,7 @@ export function AdminPage() {
           Admin organisasi
         </h1>
         <p className="mt-2 text-[0.875rem] text-ink-muted">Kelola pengguna, peran, dan notifikasi WhatsApp.</p>
-        <nav aria-label="Bagian admin" role="tablist" className="-mb-px mt-5 flex items-center gap-7">
+        <nav aria-label="Bagian admin" role="tablist" className="scrollbar-none -mb-px mt-5 flex items-center gap-7 overflow-x-auto">
           <HeaderTab active={tab === 'users'} onClick={() => setTab('users')} icon={<Users />}>
             Pengguna
           </HeaderTab>
@@ -38,7 +38,7 @@ function HeaderTab({ active, onClick, icon, children }: { active: boolean; onCli
       aria-selected={active}
       onClick={onClick}
       className={clsx(
-        'relative inline-flex items-center gap-2 pb-3.5 text-[0.875rem] transition-colors [&>svg]:h-4 [&>svg]:w-4',
+        'relative inline-flex shrink-0 items-center gap-2 pb-3.5 text-[0.875rem] transition-colors [&>svg]:h-4 [&>svg]:w-4',
         "after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:content-['']",
         active ? 'font-semibold text-ink after:bg-brand' : 'font-medium text-ink-muted after:bg-transparent hover:text-ink',
       )}

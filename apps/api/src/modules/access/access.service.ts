@@ -2,7 +2,7 @@ import { prisma, type Prisma, type Tx } from '@nexus/db';
 import { isOrgAdmin, type ProjectAccess } from '@nexus/shared';
 import { AppError, forbidden, notFound } from '../../lib/errors';
 import type { Actor } from './actor';
-import { canManageDivision, canViewDivision, projectAccess } from './policy';
+import { canCreateProjectInDivision, canManageDivision, canViewDivision, projectAccess } from './policy';
 
 export type AccessLevel = keyof ProjectAccess;
 
@@ -134,11 +134,12 @@ export async function getDivisionRole(actor: Actor, divisionId: string, db: Tx =
   return { division, divisionRole: division.members[0]?.role ?? null };
 }
 
-export async function requireDivision(actor: Actor, divisionId: string, level: 'view' | 'manage') {
+export async function requireDivision(actor: Actor, divisionId: string, level: 'view' | 'manage' | 'createProject') {
   const result = await getDivisionRole(actor, divisionId);
   const facts = { orgRole: actor.orgRole, divisionRole: result?.divisionRole ?? null };
   if (!result || !canViewDivision(facts)) throw notFound('Divisi');
   if (level === 'manage' && !canManageDivision(facts)) throw forbidden();
+  if (level === 'createProject' && !canCreateProjectInDivision(facts)) throw forbidden();
   return result;
 }
 

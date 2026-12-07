@@ -58,7 +58,7 @@ export function SettingsPage() {
       <header className="border-b border-line bg-surface px-4 sm:px-8 pt-7">
         <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">Pengaturan akun</h1>
         <p className="mt-1.5 text-[0.875rem] text-ink-muted">Kelola profil, keamanan, dan preferensi notifikasi Anda.</p>
-        <nav aria-label="Bagian pengaturan" role="tablist" className="-mb-px mt-5 flex items-center gap-7 overflow-x-auto">
+        <nav aria-label="Bagian pengaturan" role="tablist" className="scrollbar-none -mb-px mt-5 flex items-center gap-7 overflow-x-auto">
           {SECTIONS.map((s) => {
             const active = s.value === section;
             return (

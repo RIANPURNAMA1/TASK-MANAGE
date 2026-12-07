@@ -45,7 +45,7 @@ export async function getProject(actor: Actor, projectId: string): Promise<Proje
 
 /** Division Leads (and admins) create projects; the creator becomes Project Admin. */
 export async function createProject(actor: Actor, input: CreateProjectInput): Promise<ProjectDTO> {
-  await requireDivision(actor, input.divisionId, 'manage');
+  await requireDivision(actor, input.divisionId, 'createProject');
 
   const projectId = await transactional(async (tx) => {
     const project = await tx.project.create({

@@ -10,7 +10,8 @@ import { InlineComposer } from './InlineComposer';
 import { SortableCard } from './KanbanCard';
 import { listDndId } from './useKanbanDnd';
 
-export const COLUMN_WIDTH = 'w-[300px]';
+// Phones: a column leaves a sliver of the next one visible, so it is clear the board scrolls.
+export const COLUMN_WIDTH = 'w-[min(300px,calc(100vw-4.5rem))] max-md:snap-start';
 
 /** Status dot inferred from common column names; custom columns stay neutral. */
 export function columnAccent(name: string): string {

@@ -88,6 +88,8 @@ export interface DivisionDTO {
   projectCount: number;
   myRole: DivisionRole | null;
   canManage: boolean;
+  /** Division managers, and Division Leads (org role) who are members of the division. */
+  canCreateProject: boolean;
 }
 
 export interface DivisionMemberDTO {

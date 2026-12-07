@@ -3,6 +3,7 @@ import type { DivisionRole, OrgRole, ProjectRole } from '@nexus/shared';
 import {
   canHoldDivisionRole,
   canHoldProjectRole,
+  canCreateProjectInDivision,
   canManageDivision,
   canViewDivision,
   projectAccess,
@@ -98,6 +99,14 @@ describe('division rules', () => {
     expect(canManageDivision({ orgRole: 'DIVISION_LEAD', divisionRole: 'MEMBER' })).toBe(false);
     expect(canManageDivision({ orgRole: 'DIVISION_LEAD', divisionRole: 'LEAD' })).toBe(true);
     expect(canManageDivision({ orgRole: 'OWNER', divisionRole: null })).toBe(true);
+  });
+
+  it('lets Division Leads create projects in divisions they belong to', () => {
+    expect(canCreateProjectInDivision({ orgRole: 'DIVISION_LEAD', divisionRole: 'MEMBER' })).toBe(true);
+    expect(canCreateProjectInDivision({ orgRole: 'DIVISION_LEAD', divisionRole: 'LEAD' })).toBe(true);
+    expect(canCreateProjectInDivision({ orgRole: 'DIVISION_LEAD', divisionRole: null })).toBe(false);
+    expect(canCreateProjectInDivision({ orgRole: 'MEMBER', divisionRole: 'MEMBER' })).toBe(false);
+    expect(canCreateProjectInDivision({ orgRole: 'ADMIN', divisionRole: null })).toBe(true);
   });
 
   it('requires the Division Lead org role to lead a division', () => {

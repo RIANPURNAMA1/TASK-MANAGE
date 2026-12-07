@@ -61,7 +61,7 @@ function Board({ data }: { data: BoardData }) {
       <ProjectHeader project={project} members={data.members} />
 
       <div className="sticky top-0 z-20 bg-canvas-deep/85 px-4 sm:px-8 backdrop-blur">
-        <div className="flex h-16 items-center gap-1 border-b border-line">
+        <div className="scrollbar-none flex h-16 items-center gap-1 overflow-x-auto border-b border-line">
           <ViewTab active={view === 'board'} onClick={() => setView('board')} icon={<KanbanSquare />}>
             Kanban
           </ViewTab>
@@ -72,19 +72,20 @@ function Board({ data }: { data: BoardData }) {
             Kalender
           </ViewTab>
 
-          <div className="ml-auto flex items-center gap-4">
+          <div className="ml-auto flex shrink-0 items-center gap-4">
             <BoardSummary cards={cards} total={data.cards.length} filtering={filtering} />
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
               aria-expanded={filtersOpen || filtering}
+              aria-label="Filter"
               className={clsx(
-                'inline-flex h-9 items-center gap-2 rounded-xl px-3 text-[0.875rem] font-medium transition-colors',
+                'inline-flex h-9 shrink-0 items-center gap-2 rounded-xl px-2.5 text-[0.875rem] font-medium transition-colors sm:px-3',
                 filtersOpen || filtering ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(15,23,42,0.06)]' : 'text-ink-muted hover:text-ink',
               )}
             >
               <SlidersHorizontal className="h-[18px] w-[18px]" />
-              Filter
+              <span className="max-sm:hidden">Filter</span>
               {filtering && <span className="h-2 w-2 rounded-full bg-brand" aria-label="Filter aktif" />}
             </button>
           </div>
@@ -135,7 +136,7 @@ function ViewTab({ active, onClick, icon, children }: { active: boolean; onClick
       aria-selected={active}
       onClick={onClick}
       className={clsx(
-        'inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-[0.875rem] font-medium transition-colors [&>svg]:h-[18px] [&>svg]:w-[18px]',
+        'inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-2.5 text-[0.875rem] font-medium transition-colors sm:px-3.5 [&>svg]:h-[18px] [&>svg]:w-[18px]',
         active ? 'bg-line/70 text-ink' : 'text-ink-muted hover:text-ink',
       )}
     >

@@ -80,7 +80,9 @@ export function DivisionsPage() {
             description={
               isOrgAdmin(user.orgRole)
                 ? 'Buat divisi pertama untuk mulai mengelompokkan proyek.'
-                : 'Anda belum menjadi anggota divisi mana pun. Hubungi admin.'
+                : user.orgRole === 'DIVISION_LEAD'
+                  ? 'Anda belum tergabung di divisi mana pun, jadi belum bisa membuat proyek. Minta Admin menambahkan Anda ke divisi.'
+                  : 'Anda belum menjadi anggota divisi mana pun. Hubungi admin.'
             }
             action={isOrgAdmin(user.orgRole) && <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>Divisi baru</Button>}
           />
@@ -128,7 +130,7 @@ function DivisionDetail({ division }: { division: DivisionDTO }) {
                 Ubah
               </Button>
             )}
-            {division.canManage && (
+            {division.canCreateProject && (
               <Button size="sm" icon={<FolderPlus className="h-4 w-4" />} onClick={() => setCreatingProject(true)}>
                 Proyek baru
               </Button>
@@ -136,7 +138,7 @@ function DivisionDetail({ division }: { division: DivisionDTO }) {
           </div>
         </div>
 
-        <nav aria-label="Bagian divisi" role="tablist" className="-mb-px mt-5 flex items-center gap-7">
+        <nav aria-label="Bagian divisi" role="tablist" className="scrollbar-none -mb-px mt-5 flex items-center gap-7 overflow-x-auto">
           <HeaderTab active={tab === 'projects'} onClick={() => setTab('projects')} icon={<FolderKanban />} count={division.projectCount}>
             Proyek
           </HeaderTab>
@@ -212,7 +214,7 @@ function HeaderTab({
       aria-selected={active}
       onClick={onClick}
       className={clsx(
-        'relative inline-flex items-center gap-2 pb-3.5 text-[0.875rem] transition-colors [&>svg]:h-4 [&>svg]:w-4',
+        'relative inline-flex shrink-0 items-center gap-2 pb-3.5 text-[0.875rem] transition-colors [&>svg]:h-4 [&>svg]:w-4',
         "after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:content-['']",
         active ? 'font-semibold text-ink after:bg-brand' : 'font-medium text-ink-muted after:bg-transparent hover:text-ink',
       )}

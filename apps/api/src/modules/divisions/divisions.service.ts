@@ -11,7 +11,7 @@ import {
 import { badRequest, notFound } from '../../lib/errors';
 import type { Actor } from '../access/actor';
 import { requireDivision, requireOrgAdmin } from '../access/access.service';
-import { canHoldDivisionRole, canManageDivision } from '../access/policy';
+import { canCreateProjectInDivision, canHoldDivisionRole, canManageDivision } from '../access/policy';
 
 function divisionInclude(actor: Actor) {
   return {
@@ -38,6 +38,7 @@ function toDTO(actor: Actor, row: DivisionRow): DivisionDTO {
     projectCount: row._count.projects,
     myRole,
     canManage: canManageDivision({ orgRole: actor.orgRole, divisionRole: myRole }),
+    canCreateProject: canCreateProjectInDivision({ orgRole: actor.orgRole, divisionRole: myRole }),
   };
 }
 

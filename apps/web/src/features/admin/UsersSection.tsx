@@ -46,17 +46,17 @@ export function UsersSection() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative">
+        <div className="relative max-sm:w-full">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Cari nama atau email…"
             aria-label="Cari pengguna"
-            className="h-10 w-72 rounded-xl bg-surface pl-9"
+            className="h-10 w-full rounded-xl bg-surface pl-9 sm:w-72"
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {users.data && (
             <span className="text-[0.8125rem] font-medium tabular-nums text-ink-subtle">{users.data.length} pengguna</span>
           )}
@@ -80,15 +80,15 @@ export function UsersSection() {
         <ErrorState error={users.error} onRetry={() => void users.refetch()} />
       ) : (
         <div className={clsx(ADMIN_SURFACE, 'overflow-x-auto')}>
-          <table className="w-full min-w-[820px] text-left">
+          <table className="w-full text-left sm:min-w-[820px]">
             <thead>
               <tr className="border-b border-line text-[0.8125rem] font-medium text-ink-subtle">
-                <th className="h-12 px-4 pl-6 font-medium">Pengguna</th>
+                <th className="h-12 px-4 pl-4 font-medium sm:pl-6">Pengguna</th>
                 <th className="h-12 px-4 font-medium">Peran</th>
-                <th className="h-12 px-4 font-medium">Status</th>
-                <th className="h-12 px-4 text-right font-medium">Task aktif</th>
-                <th className="h-12 px-4 text-right font-medium">Sesi</th>
-                <th className="h-12 w-14 px-4 pr-6" aria-label="Aksi" />
+                <th className="h-12 px-4 font-medium max-sm:hidden">Status</th>
+                <th className="h-12 px-4 text-right font-medium max-sm:hidden">Task aktif</th>
+                <th className="h-12 px-4 text-right font-medium max-sm:hidden">Sesi</th>
+                <th className="h-12 w-14 px-2 pr-3 sm:px-4 sm:pr-6" aria-label="Aksi" />
               </tr>
             </thead>
             <tbody>
@@ -121,9 +121,9 @@ function UserRow({ user, onDeactivate, onDelete }: { user: AdminUserDTO; onDeact
 
   return (
     <tr className="border-b border-line-subtle transition-colors last:border-0 hover:bg-canvas/70">
-      <td className="py-3.5 pl-6 pr-4">
+      <td className="py-3.5 pl-4 pr-2 max-sm:w-full max-sm:max-w-0 sm:pl-6 sm:pr-4">
         <div className="flex items-center gap-3">
-          <Avatar user={user} size="lg" className={clsx(user.deactivatedAt && 'opacity-50 grayscale')} />
+          <Avatar user={user} size="lg" className={clsx('max-sm:hidden', user.deactivatedAt && 'opacity-50 grayscale')} />
           <div className="min-w-0">
             <p className="flex items-center gap-2 truncate text-[0.875rem] font-semibold text-ink">
               {user.name}
@@ -132,14 +132,17 @@ function UserRow({ user, onDeactivate, onDelete }: { user: AdminUserDTO; onDeact
               )}
             </p>
             <p className="truncate text-caption text-ink-subtle">{user.email}</p>
+            <div className="mt-1.5 sm:hidden">
+              <UserStatus user={user} />
+            </div>
           </div>
         </div>
       </td>
-      <td className="px-4 py-3.5">
+      <td className="px-2 py-3.5 sm:px-4">
         {canEditRole ? (
           <Select
             aria-label={`Peran ${user.name}`}
-            className="h-9 w-40 rounded-xl"
+            className="h-9 w-40 min-w-[10.5rem] rounded-xl"
             value={user.orgRole}
             onChange={(e) => m.setRole.mutate({ id: user.id, role: e.target.value as OrgRole })}
           >
@@ -155,19 +158,13 @@ function UserRow({ user, onDeactivate, onDelete }: { user: AdminUserDTO; onDeact
           </span>
         )}
       </td>
-      <td className="px-4 py-3.5">
-        {user.deactivatedAt ? (
-          <StatusPill tone="danger">Nonaktif</StatusPill>
-        ) : user.emailVerified ? (
-          <StatusPill tone="success">Aktif</StatusPill>
-        ) : (
-          <StatusPill tone="warning">Belum verifikasi</StatusPill>
-        )}
+      <td className="px-4 py-3.5 max-sm:hidden">
+        <UserStatus user={user} />
       </td>
-      <td className="px-4 py-3.5 text-right text-[0.875rem] font-semibold tabular-nums text-ink">
+      <td className="px-4 py-3.5 text-right max-sm:hidden text-[0.875rem] font-semibold tabular-nums text-ink">
         {user.openTaskCount || <span className="font-normal text-ink-subtle/60">—</span>}
       </td>
-      <td className="px-4 py-3.5 text-right">
+      <td className="px-4 py-3.5 text-right max-sm:hidden">
         <span
           className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold tabular-nums text-ink-muted"
           title={`${user.activeSessionCount} sesi aktif`}
@@ -176,7 +173,7 @@ function UserRow({ user, onDeactivate, onDelete }: { user: AdminUserDTO; onDeact
           {user.activeSessionCount}
         </span>
       </td>
-      <td className="py-3.5 pl-4 pr-6 text-right">
+      <td className="py-3.5 pl-2 pr-3 text-right sm:pl-4 sm:pr-6">
         {!isSelf && canAssignOrgRole(me.orgRole, user.orgRole) && (
           <Menu
             className="w-52"
@@ -287,4 +284,10 @@ function DeleteDialog({ user, onClose }: { user: AdminUserDTO; onClose: () => vo
       </ul>
     </ConfirmDialog>
   );
+}
+
+function UserStatus({ user }: { user: AdminUserDTO }) {
+  if (user.deactivatedAt) return <StatusPill tone="danger">Nonaktif</StatusPill>;
+  if (user.emailVerified) return <StatusPill tone="success">Aktif</StatusPill>;
+  return <StatusPill tone="warning">Belum verifikasi</StatusPill>;
 }

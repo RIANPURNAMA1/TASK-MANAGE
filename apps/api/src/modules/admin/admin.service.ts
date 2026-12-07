@@ -91,7 +91,9 @@ export async function createUser(actor: Actor, input: CreateUserInput, ip: strin
     });
     await tx.orgMember.create({ data: { orgId: actor.orgId, userId: user.id, role } });
     if (input.divisionId && role !== 'GUEST') {
-      await tx.divisionMember.create({ data: { divisionId: input.divisionId, userId: user.id } });
+      // A Division Lead (or higher) added straight into a division leads it.
+      const divisionRole = role === 'MEMBER' ? 'MEMBER' : 'LEAD';
+      await tx.divisionMember.create({ data: { divisionId: input.divisionId, userId: user.id, role: divisionRole } });
     }
     return user;
   });
