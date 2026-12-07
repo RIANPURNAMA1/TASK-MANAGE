@@ -26,7 +26,7 @@ async function main() {
   const org = await prisma.organization.create({ data: { name: 'Mendunia' } });
 
   const people: { key: string; name: string; email: string; role: OrgRole }[] = [
-    { key: 'owner', name: 'Raka Pratama', email: 'owner@nexus.local', role: 'OWNER' },
+    { key: 'owner', name: 'Kang Bara', email: 'amuba1921@gmail.com', role: 'OWNER' },
     { key: 'admin', name: 'Sinta Ops', email: 'admin@nexus.local', role: 'ADMIN' },
     { key: 'lead', name: 'Dimas Engineering', email: 'lead@nexus.local', role: 'DIVISION_LEAD' },
     { key: 'dev1', name: 'Ayu Frontend', email: 'ayu@nexus.local', role: 'MEMBER' },
