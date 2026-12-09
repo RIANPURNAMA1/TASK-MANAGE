@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { Router } from 'express';
 import { z } from 'zod';
 import { env } from '../../config/env';
@@ -21,7 +22,13 @@ downloadsRouter.get('/downloads/desktop', async (_req, res) => {
   const installer = await findLocalInstaller();
   if (!installer) throw notFound('Installer aplikasi desktop');
   res.setHeader('Cache-Control', 'no-cache');
-  res.download(installer.filePath, installer.fileName);
+  // `root` matters: without it `send` treats every dot-folder in the absolute path (e.g. the
+  // default `.data/desktop-installer`) as a hidden file and fails with 404 → generic 500.
+  await new Promise<void>((resolve, reject) => {
+    res.download(path.basename(installer.filePath), installer.fileName, { root: path.dirname(installer.filePath) }, (err) =>
+      err && !res.headersSent ? reject(notFound('Installer aplikasi desktop')) : resolve(),
+    );
+  });
 });
 
 /**
