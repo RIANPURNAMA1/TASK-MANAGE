@@ -188,10 +188,10 @@ WHATSAPP_ENABLED=true
 WHATSAPP_AUTH_DIR=/var/www/workbase-data/whatsapp-auth
 
 # ── Unduhan aplikasi desktop di dashboard ───────────────────────────────────
-# Link installer .exe (mis. asset GitHub Release). Kosong = tombol unduh disembunyikan,
-# kecuali ada *-setup.exe di DESKTOP_INSTALLER_DIR.
+# Owner mengunggah installer .exe dari Admin → Aplikasi desktop; file disimpan di DESKTOP_UPLOAD_DIR.
+# DESKTOP_DOWNLOAD_URL (link luar) mengalahkan unggahan — biarkan kosong bila memakai fitur unggah.
 DESKTOP_DOWNLOAD_URL=
-# DESKTOP_INSTALLER_DIR=/var/www/workbase-data/desktop
+DESKTOP_UPLOAD_DIR=/var/www/workbase-data/desktop-installer
 ```
 
 Lindungi file environment:
@@ -216,7 +216,7 @@ Poin penting:
 | `AGENT_ENCRYPTION_KEY` | Kalau diganti/dihapus, key penyedia yang tersimpan dari UI tidak bisa didekripsi (API menulis peringatan di log dan memakai key `.env` bila ada). Kalau kosong, key diturunkan dari `JWT_ACCESS_SECRET`. **Tetapkan sekali.** |
 | `AGENT_ENABLED` | Kill switch global. `false` + restart mematikan fitur agent. |
 | `WHATSAPP_AUTH_DIR` | **Isi eksplisit** (alasan sama dengan `STORAGE_LOCAL_DIR`). Berisi kunci perangkat WhatsApp: jangan dihapus saat redeploy, ikutkan di backup, jangan dibagikan. |
-| `DESKTOP_DOWNLOAD_URL` / `DESKTOP_INSTALLER_DIR` | Installer Windows tidak bisa di-build di VPS Linux. Isi URL rilis, atau unggah `*-setup.exe` ke folder dan isi `DESKTOP_INSTALLER_DIR` secara eksplisit. |
+| `DESKTOP_UPLOAD_DIR` | **Isi eksplisit** di luar folder rilis (alasan sama dengan `STORAGE_LOCAL_DIR`). Installer Windows tidak bisa di-build di VPS Linux: build di Windows dengan `VITE_API_URL=https://workbase.mendunia.id/api/v1 npm run desktop:build`, lalu Owner mengunggahnya di Admin → Aplikasi desktop. Batas 100 MB (sesuai `client_max_body_size 110m` di Nginx). |
 
 ## 6. Setup database MySQL
 

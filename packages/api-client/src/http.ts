@@ -42,6 +42,8 @@ type Query = Record<string, string | number | boolean | null | undefined>;
 export interface RequestOptions {
   body?: unknown;
   query?: Query;
+  /** Raw bytes (e.g. a File) sent as application/octet-stream instead of a JSON body. */
+  rawBody?: Blob;
   /** Skip the Authorization header and the 401 → refresh → retry cycle. */
   anonymous?: boolean;
 }
@@ -78,6 +80,10 @@ export class HttpClient {
   }
   delete<T = void>(path: string): Promise<T> {
     return this.request<T>('DELETE', path);
+  }
+  /** PUTs a file as the raw request body. */
+  putFile<T>(path: string, file: Blob, query?: Query): Promise<T> {
+    return this.request<T>('PUT', path, { rawBody: file, query });
   }
 
   /** Exchanges the refresh cookie (web) or stored token (desktop) for a new access token. Returns null when logged out. */
@@ -143,7 +149,8 @@ export class HttpClient {
 
   private send(method: string, path: string, opts: RequestOptions): Promise<Response> {
     const headers: Record<string, string> = { Accept: 'application/json', ...this.options.clientHeaders };
-    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (opts.rawBody !== undefined) headers['Content-Type'] = 'application/octet-stream';
+    else if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     if (!opts.anonymous && this.accessToken) headers.Authorization = `Bearer ${this.accessToken}`;
     const socketId = this.options.getSocketId?.();
     if (socketId) headers[SOCKET_ID_HEADER] = socketId;
@@ -152,7 +159,7 @@ export class HttpClient {
       method,
       headers,
       credentials: 'include',
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      body: opts.rawBody ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
     });
   }
 

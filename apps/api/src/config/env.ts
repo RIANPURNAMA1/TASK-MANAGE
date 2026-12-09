@@ -36,6 +36,11 @@ const schema = z
     DESKTOP_INSTALLER_DIR: z
       .string()
       .default(path.join(repoRoot, 'apps', 'desktop', 'src-tauri', 'target', 'release', 'bundle', 'nsis')),
+    /**
+     * Where the installer uploaded by the Owner (Admin → Aplikasi desktop) is kept. Must survive
+     * redeploys, like STORAGE_LOCAL_DIR. Takes precedence over DESKTOP_INSTALLER_DIR.
+     */
+    DESKTOP_UPLOAD_DIR: z.string().default(path.join(repoRoot, '.data', 'desktop-installer')),
 
     /**
      * WhatsApp gateway (Baileys, unofficial). Enable on exactly ONE API process: two processes

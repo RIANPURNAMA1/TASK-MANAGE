@@ -38,6 +38,7 @@ import type {
   AuthResponse,
   BoardData,
   CardDetail,
+  DesktopInstallerDTO,
   CardSummary,
   ChangePasswordInput,
   DesktopExchangeInput,
@@ -354,6 +355,11 @@ export function createApiClient(options: HttpClientOptions) {
         setProjectGroup: (projectId: string, jid: string | null) =>
           http.put<void>(`/admin/whatsapp/projects/${projectId}`, { jid }),
         test: (jid: string) => http.post<void>('/admin/whatsapp/test', { jid }),
+      },
+      desktopInstaller: {
+        status: () => http.get<DesktopInstallerDTO>('/admin/desktop-installer'),
+        upload: (file: File) => http.putFile<DesktopInstallerDTO>('/admin/desktop-installer', file, { name: file.name }),
+        remove: () => http.delete<DesktopInstallerDTO>('/admin/desktop-installer'),
       },
       deleteUser: (id: string) => http.delete<{ mode: 'deleted' | 'anonymized' }>(`/admin/users/${id}`),
       invitations: () => http.get<InvitationDTO[]>('/admin/invitations'),

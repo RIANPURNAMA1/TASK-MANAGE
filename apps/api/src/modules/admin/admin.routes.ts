@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { actorOf, clientIp, param, parseBody, parseQuery } from '../../lib/http';
 import { requireOrgAdmin } from '../access/access.service';
+import { desktopInstallerAdminRouter } from '../downloads/downloads.routes';
 import { createInvitation, listInvitations, revokeInvitation } from '../invitations/invitations.service';
 import { whatsappRouter } from '../whatsapp/whatsapp.routes';
 import { createUser, deactivateUser, deleteUser, listUsers, reactivateUser, revokeSessionsOf, setOrgRole } from './admin.service';
@@ -21,6 +22,7 @@ const usersQuerySchema = z.object({
 });
 
 adminRouter.use('/whatsapp', whatsappRouter);
+adminRouter.use('/desktop-installer', desktopInstallerAdminRouter);
 
 adminRouter.get('/users', async (req, res) => {
   res.json(await listUsers(actorOf(req), parseQuery(usersQuerySchema, req)));

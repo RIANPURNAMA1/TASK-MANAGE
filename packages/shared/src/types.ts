@@ -63,6 +63,17 @@ export interface AppMeta {
   setupRequired: boolean;
 }
 
+/** Where GET /downloads/desktop gets its installer from (Admin → Aplikasi desktop). */
+export interface DesktopInstallerDTO {
+  /** `url` = DESKTOP_DOWNLOAD_URL (wins over files), `upload` = uploaded by the Owner, `build` = DESKTOP_INSTALLER_DIR. */
+  source: 'url' | 'upload' | 'build' | 'none';
+  fileName: string | null;
+  sizeBytes: number | null;
+  updatedAt: ISODate | null;
+  /** Largest installer the API accepts. */
+  maxBytes: number;
+}
+
 export interface InvitationPreview {
   organizationName: string;
   email: string | null;

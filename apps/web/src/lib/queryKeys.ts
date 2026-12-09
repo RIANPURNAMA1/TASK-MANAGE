@@ -32,6 +32,7 @@ export const qk = {
   adminUsersAll: ['admin', 'users'] as const,
   invitations: ['admin', 'invitations'] as const,
   whatsappStatus: ['admin', 'whatsapp', 'status'] as const,
+  desktopInstaller: ['admin', 'desktop-installer'] as const,
   whatsappGroups: ['admin', 'whatsapp', 'groups'] as const,
   whatsappProjects: ['admin', 'whatsapp', 'projects'] as const,
 };
