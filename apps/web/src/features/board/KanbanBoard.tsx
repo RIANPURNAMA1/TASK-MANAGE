@@ -19,7 +19,7 @@ import { useCreateList } from './hooks';
 import { InlineComposer } from './InlineComposer';
 import { CardTile } from './KanbanCard';
 import { COLUMN_WIDTH, KanbanColumn, columnAccent } from './KanbanColumn';
-import { kanbanCollision, listDndId, useKanbanDnd } from './useKanbanDnd';
+import { listDndId, useKanbanDnd } from './useKanbanDnd';
 
 interface KanbanBoardProps {
   projectId: string;
@@ -30,7 +30,7 @@ interface KanbanBoardProps {
 }
 
 export function KanbanBoard({ projectId, lists, cards, canEdit, onOpenCard }: KanbanBoardProps) {
-  const { containers, orderedLists, cardById, activeCard, activeList, handlers } = useKanbanDnd(projectId, lists, cards);
+  const { containers, collisionDetection, orderedLists, cardById, activeCard, activeList, handlers } = useKanbanDnd(projectId, lists, cards);
   const createList = useCreateList(projectId);
 
   // Keep each column's card array referentially stable unless its own cards changed, so memoized
@@ -65,7 +65,7 @@ export function KanbanBoard({ projectId, lists, cards, canEdit, onOpenCard }: Ka
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={kanbanCollision}
+      collisionDetection={collisionDetection}
       autoScroll={{ acceleration: 8, interval: 8, threshold: { x: 0.12, y: 0.15 } }}
       {...handlers}
     >

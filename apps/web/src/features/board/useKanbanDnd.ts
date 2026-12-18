@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  closestCenter,
   closestCorners,
   pointerWithin,
   type CollisionDetection,
@@ -31,19 +32,31 @@ function findContainer(id: UniqueIdentifier, state: Containers): string | undefi
   return Object.keys(state).find((listId) => state[listId]?.includes(String(id)));
 }
 
-/** Prefer the card under the pointer; fall back to the column, then to the closest corner. */
-export const kanbanCollision: CollisionDetection = (args) => {
+/**
+ * Two-step collision for cards, like Trello:
+ *  1. the column is the one under the pointer (falling back to the nearest column);
+ *  2. inside it, the target is the card whose CENTER is closest to the dragged card's center.
+ * Cards therefore swap as soon as the dragged card passes a neighbour's midpoint, instead of only
+ * once the pointer touches the neighbour (which felt late and abrupt, especially for tall cards).
+ */
+function pickCollision(args: Parameters<CollisionDetection>[0], containers: Containers) {
   if (isListDndId(args.active.id)) {
     return closestCorners({
       ...args,
       droppableContainers: args.droppableContainers.filter((c) => isListDndId(c.id)),
     });
   }
-  const hits = pointerWithin(args);
-  const cardHits = hits.filter((h) => !isListDndId(h.id));
-  if (cardHits.length) return cardHits;
-  return hits.length ? hits : closestCorners(args);
-};
+  const columns = args.droppableContainers.filter((c) => isListDndId(c.id));
+  const column =
+    pointerWithin({ ...args, droppableContainers: columns })[0] ?? closestCorners({ ...args, droppableContainers: columns })[0];
+  if (!column) return [];
+
+  const ids = new Set(containers[fromListDndId(column.id)] ?? []);
+  const cards = args.droppableContainers.filter((c) => ids.has(String(c.id)));
+  if (cards.length === 0) return [column];
+  const nearest = closestCenter({ ...args, droppableContainers: cards })[0];
+  return nearest ? [nearest] : [column];
+}
 
 /**
  * Multi-container drag & drop for the board. While dragging, card placement lives in
@@ -84,6 +97,9 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
   }, [dragState, listOrder, activeId]);
 
   const containers = dragState ?? derived;
+  const containersRef = useRef(containers);
+  containersRef.current = containers;
+  const collisionDetection = useCallback<CollisionDetection>((args) => pickCollision(args, containersRef.current), []);
   const orderedLists = useMemo(() => {
     if (!listOrder) return lists;
     const byId = new Map(lists.map((l) => [l.id, l]));
@@ -104,7 +120,10 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
       if (!from || !to || from === to) return prev;
       const target = [...(state[to] ?? [])];
       const overIndex = isListDndId(over.id) ? -1 : target.indexOf(String(over.id));
-      target.splice(overIndex < 0 ? target.length : overIndex, 0, String(active.id));
+      // Enter after the hovered card when the dragged card's center is below that card's center.
+      const translated = active.rect.current.translated;
+      const below = Boolean(translated) && overIndex >= 0 && translated!.top + translated!.height / 2 > over.rect.top + over.rect.height / 2;
+      target.splice(overIndex < 0 ? target.length : overIndex + (below ? 1 : 0), 0, String(active.id));
       return {
         ...state,
         [from]: (state[from] ?? []).filter((id) => id !== String(active.id)),
@@ -189,6 +208,7 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
 
   return {
     containers,
+    collisionDetection,
     orderedLists,
     cardById,
     activeCard,
