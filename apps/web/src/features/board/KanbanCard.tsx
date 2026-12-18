@@ -38,7 +38,7 @@ export const CardTile = memo(function CardTile({
       className={clsx(
         'relative rounded-2xl border bg-surface transition-[border-color,box-shadow] duration-200',
         placeholder
-          ? 'border-2 border-dashed border-line-strong bg-transparent [&>*]:invisible'
+          ? 'border-dashed border-line-strong bg-transparent [&>*]:invisible'
           : overlay
             ? 'rotate-[2deg] border-line shadow-[0_20px_40px_-12px_rgba(15,23,42,0.25)]'
             : 'border-line shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-brand-border hover:shadow-[0_8px_24px_-12px_rgba(38,82,160,0.28)]',
@@ -184,7 +184,10 @@ function CardMenuItems({ card, onOpen, close }: { card: CardSummary; onOpen: (id
   );
 }
 
-export function SortableCard({
+/** Settles a displaced card smoothly (default dnd-kit easing feels abrupt on long lists). */
+export const SORT_TRANSITION = { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' } as const;
+
+export const SortableCard = memo(function SortableCard({
   card,
   disabled,
   onOpen,
@@ -193,16 +196,19 @@ export function SortableCard({
   disabled: boolean;
   onOpen: (id: string) => void;
 }) {
-  const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+  const { setNodeRef, attributes, listeners, transform, transition, isDragging, isSorting } = useSortable({
     id: card.id,
     data: { type: 'card' },
     disabled,
+    transition: SORT_TRANSITION,
   });
 
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      // No transition once the drop is done: the layout already holds the final order, and animating the
+      // leftover transforms is what made cards in the source column look like they were still moving.
+      style={{ transform: CSS.Translate.toString(transform), transition: isSorting ? transition : undefined }}
       {...attributes}
       {...listeners}
       role="button"
@@ -218,5 +224,5 @@ export function SortableCard({
       <CardTile card={card} placeholder={isDragging} onOpen={onOpen} interactive={!disabled} />
     </div>
   );
-}
+});
 

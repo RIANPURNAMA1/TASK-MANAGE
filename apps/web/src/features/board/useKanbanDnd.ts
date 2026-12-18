@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   closestCorners,
   pointerWithin,
@@ -60,7 +60,35 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
   const moveCard = useMoveCard(projectId);
   const moveList = useMoveList(projectId);
 
+  // After a drop the optimistic cache update reaches React a tick later than our own state reset.
+  // Clearing the local drag state immediately would flash the card back into its old column (and
+  // leave the source column animating). So we keep showing the dropped layout until fresh data arrives.
+  const [listOrder, setListOrder] = useState<string[] | null>(null);
+  const awaitingSync = useRef(false);
+  const settle = () => {
+    awaitingSync.current = false;
+    setDragState(null);
+    setListOrder(null);
+  };
+  useEffect(() => {
+    if (awaitingSync.current) settle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [derived, lists]);
+  useEffect(() => {
+    if (dragState === null && listOrder === null) return;
+    if (activeId) return;
+    // Safety net: never keep a stale layout if no update arrives (e.g. request rejected silently).
+    const t = window.setTimeout(settle, 1500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragState, listOrder, activeId]);
+
   const containers = dragState ?? derived;
+  const orderedLists = useMemo(() => {
+    if (!listOrder) return lists;
+    const byId = new Map(lists.map((l) => [l.id, l]));
+    return listOrder.flatMap((id) => byId.get(id) ?? []);
+  }, [lists, listOrder]);
 
   const onDragStart = ({ active }: DragStartEvent) => {
     setActiveId(String(active.id));
@@ -89,8 +117,9 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
     const overListId = isListDndId(overId) ? fromListDndId(overId) : cardById.get(String(overId))?.listId;
     const from = lists.findIndex((l) => l.id === activeListId);
     const to = lists.findIndex((l) => l.id === overListId);
-    if (from < 0 || to < 0 || from === to) return;
+    if (from < 0 || to < 0 || from === to) return false;
     const ordered = arrayMove(lists, from, to);
+    setListOrder(ordered.map((l) => l.id));
     const prev = ordered[to - 1] ?? null;
     const next = ordered[to + 1] ?? null;
     moveList({
@@ -100,13 +129,14 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
       prevPosition: prev?.position ?? null,
       nextPosition: next?.position ?? null,
     });
+    return true;
   };
 
   const commitCard = (cardId: string, overId: UniqueIdentifier) => {
     const state = dragState ?? derived;
     const listId = findContainer(cardId, state);
     const card = cardById.get(cardId);
-    if (!listId || !card) return;
+    if (!listId || !card) return false;
 
     let ids = state[listId] ?? [];
     const overIndex = ids.indexOf(String(overId));
@@ -122,7 +152,7 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
       card.listId === listId &&
       (original[originalIndex - 1] ?? null) === (prev?.id ?? null) &&
       (original[originalIndex + 1] ?? null) === (next?.id ?? null);
-    if (unchanged) return;
+    if (unchanged) return false;
 
     moveCard({
       card: { ...card, listId },
@@ -131,20 +161,27 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
       prevPosition: prev?.position ?? null,
       nextPosition: next?.position ?? null,
     });
+    return true;
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveId(null);
-    if (over) {
-      if (isListDndId(active.id)) commitList(fromListDndId(active.id), over.id);
-      else commitCard(String(active.id), over.id);
+    const committed = over
+      ? isListDndId(active.id)
+        ? commitList(fromListDndId(active.id), over.id)
+        : commitCard(String(active.id), over.id)
+      : false;
+    if (committed) {
+      // Keep the dropped layout on screen until the updated board data arrives (see above).
+      awaitingSync.current = true;
+    } else {
+      setDragState(null);
     }
-    setDragState(null);
   };
 
   const onDragCancel = () => {
     setActiveId(null);
-    setDragState(null);
+    settle();
   };
 
   const activeCard = activeId && !isListDndId(activeId) ? (cardById.get(activeId) ?? null) : null;
@@ -152,6 +189,7 @@ export function useKanbanDnd(projectId: string, lists: ListDTO[], cards: CardSum
 
   return {
     containers,
+    orderedLists,
     cardById,
     activeCard,
     activeList,

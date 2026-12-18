@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import clsx from 'clsx';
@@ -7,7 +7,7 @@ import type { CardSummary, ListDTO } from '@nexus/shared';
 import { Menu, MenuItem } from '../../components/ui';
 import { useArchiveList, useCreateCard, useRenameList } from './hooks';
 import { InlineComposer } from './InlineComposer';
-import { SortableCard } from './KanbanCard';
+import { SORT_TRANSITION, SortableCard } from './KanbanCard';
 import { listDndId } from './useKanbanDnd';
 
 // Phones: a column leaves a sliver of the next one visible, so it is clear the board scrolls.
@@ -31,11 +31,12 @@ interface KanbanColumnProps {
   onOpenCard: (id: string) => void;
 }
 
-export function KanbanColumn({ list, cards, canEdit, dndDisabled, onOpenCard }: KanbanColumnProps) {
-  const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+export const KanbanColumn = memo(function KanbanColumn({ list, cards, canEdit, dndDisabled, onOpenCard }: KanbanColumnProps) {
+  const { setNodeRef, attributes, listeners, transform, transition, isDragging, isSorting } = useSortable({
     id: listDndId(list.id),
     data: { type: 'list' },
     disabled: !canEdit,
+    transition: SORT_TRANSITION,
   });
   const createCard = useCreateCard(list.projectId);
   const [renaming, setRenaming] = useState(false);
@@ -44,7 +45,7 @@ export function KanbanColumn({ list, cards, canEdit, dndDisabled, onOpenCard }: 
   return (
     <section
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={{ transform: CSS.Translate.toString(transform), transition: isSorting ? transition : undefined }}
       aria-label={`Kolom ${list.name}`}
       className={clsx('flex shrink-0 flex-col', COLUMN_WIDTH, isDragging && 'opacity-40')}
     >
@@ -102,7 +103,7 @@ export function KanbanColumn({ list, cards, canEdit, dndDisabled, onOpenCard }: 
       </div>
     </section>
   );
-}
+});
 
 function ColumnTitle({
   list,
