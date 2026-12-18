@@ -51,11 +51,20 @@ export function KanbanColumn({ list, cards, canEdit, dndDisabled, onOpenCard }: 
       <header
         {...attributes}
         {...listeners}
-        className={clsx('flex h-10 items-center gap-2.5 px-1', canEdit && 'cursor-grab active:cursor-grabbing')}
+        className={clsx(
+          'flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 shadow-card',
+          canEdit && 'cursor-grab active:cursor-grabbing',
+        )}
       >
-        <span className={clsx('h-2 w-2 shrink-0 rounded-full', columnAccent(list.name))} aria-hidden />
         <ColumnTitle list={list} editing={renaming} onEditingChange={canEdit ? setRenaming : undefined} />
-        <span className="text-[0.9375rem] font-medium tabular-nums text-ink-subtle">{cards.length}</span>
+        <span
+          className={clsx(
+            'flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums text-white',
+            columnAccent(list.name),
+          )}
+        >
+          {cards.length}
+        </span>
         {canEdit && (
           <div className="ml-auto" onPointerDown={(e) => e.stopPropagation()}>
             <ColumnMenu list={list} onRename={() => setRenaming(true)} />
@@ -63,18 +72,17 @@ export function KanbanColumn({ list, cards, canEdit, dndDisabled, onOpenCard }: 
         )}
       </header>
 
-      <div className="mt-2 flex flex-col gap-3">
+      <div className="mt-3 flex flex-col gap-3">
         {canEdit && (
           <InlineComposer
             label="Tambah kartu"
-            hideLabel
-            icon={<Plus className="h-5 w-5" />}
+            icon={<Plus className="h-4 w-4" />}
             placeholder="Judul kartu…"
             submitLabel="Tambah"
             multiline
             open={composing}
             onOpenChange={setComposing}
-            className="flex h-11 w-full items-center justify-center rounded-2xl bg-surface text-ink-muted shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:text-brand"
+            className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-canvas/70 text-[0.8125rem] font-medium text-ink-muted transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand"
             onSubmit={(title) => createCard.mutateAsync({ listId: list.id, title, beforeId: cards[0]?.id ?? null })}
           />
         )}
@@ -87,7 +95,7 @@ export function KanbanColumn({ list, cards, canEdit, dndDisabled, onOpenCard }: 
 
         {cards.length === 0 && (
           // Also keeps an empty column tall enough to drop cards into.
-          <div className="flex h-24 items-center justify-center rounded-2xl border-2 border-dashed border-line text-caption font-semibold text-ink-subtle">
+          <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-line bg-surface/70 text-caption font-semibold text-ink-subtle">
             Belum ada kartu
           </div>
         )}
@@ -112,7 +120,7 @@ function ColumnTitle({
   if (!editing) {
     return (
       <h3
-        className="min-w-0 truncate text-[0.9375rem] font-semibold text-ink"
+        className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold text-ink"
         onDoubleClick={() => setEditing(true)}
         title={list.name}
       >

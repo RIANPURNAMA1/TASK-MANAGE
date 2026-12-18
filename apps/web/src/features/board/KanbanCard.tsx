@@ -2,7 +2,7 @@ import { memo, type ReactNode } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import clsx from 'clsx';
-import { Archive, CheckCircle2, Circle, CircleCheck, MessageSquare, MoreVertical, Paperclip, RotateCcw, SquareArrowOutUpRight } from 'lucide-react';
+import { Archive, CheckCircle2, ListChecks, MessageSquare, MoreVertical, Paperclip, RotateCcw, SquareArrowOutUpRight } from 'lucide-react';
 import type { CardSummary } from '@nexus/shared';
 import { AvatarStack, Menu, MenuItem, MenuSeparator } from '../../components/ui';
 import { readableTextOn } from '../../lib/color';
@@ -32,7 +32,6 @@ export const CardTile = memo(function CardTile({
   interactive?: boolean;
 }) {
   const done = Boolean(card.completedAt);
-  const hiddenSubtasks = card.checklist.total - card.checklistPreview.length;
 
   return (
     <article
@@ -42,11 +41,16 @@ export const CardTile = memo(function CardTile({
           ? 'border-2 border-dashed border-line-strong bg-transparent [&>*]:invisible'
           : overlay
             ? 'rotate-[2deg] border-line shadow-[0_20px_40px_-12px_rgba(15,23,42,0.25)]'
-            : 'border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-line hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)]',
+            : 'border-line shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-brand-border hover:shadow-[0_8px_24px_-12px_rgba(38,82,160,0.28)]',
       )}
     >
-      <div className="px-4 pb-3.5 pt-4">
+      <div className="px-4 pb-2 pt-3.5">
         {interactive && onOpen && <CardMenu card={card} onOpen={onOpen} />}
+
+        <div className="mb-2.5 flex min-h-[20px] items-center gap-2 pr-7 text-[0.75rem] font-medium text-ink-subtle">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+          {card.dueDate ? <DueMeta dueDate={card.dueDate} completedAt={card.completedAt} /> : <span>Tanpa tenggat</span>}
+        </div>
 
         {card.labels.length > 0 && (
           <div className="mb-2.5 flex flex-wrap gap-1.5 pr-7">
@@ -65,7 +69,6 @@ export const CardTile = memo(function CardTile({
         <h4
           className={clsx(
             'flex items-start gap-1.5 text-[0.875rem] font-semibold leading-snug',
-            card.labels.length === 0 && 'pr-7',
             done ? 'text-ink-subtle' : 'text-ink',
           )}
         >
@@ -81,47 +84,47 @@ export const CardTile = memo(function CardTile({
           </p>
         )}
 
-        {card.checklistPreview.length > 0 && (
-          <ul className="mt-3 space-y-1.5" aria-label={`Subtask ${card.checklist.done} dari ${card.checklist.total} selesai`}>
-            {card.checklistPreview.map((item) => (
-              <li key={item.id} className="flex items-start gap-2 text-[0.8125rem] leading-snug text-ink-muted">
-                {item.isDone ? (
-                  <CircleCheck className="mt-px h-4 w-4 shrink-0 fill-ink-subtle text-surface" aria-label="Selesai" />
-                ) : (
-                  <Circle className="mt-px h-4 w-4 shrink-0 text-ink-subtle" aria-label="Belum selesai" />
-                )}
-                <span className={clsx('min-w-0 [overflow-wrap:anywhere]', item.isDone && 'text-ink-subtle')}>{item.title}</span>
-              </li>
-            ))}
-            {hiddenSubtasks > 0 && (
-              <li className="pl-6 text-caption font-semibold text-ink-subtle">+{hiddenSubtasks} subtask lainnya</li>
-            )}
-          </ul>
+        {card.checklist.total > 0 && (
+          <div className="mt-3 flex items-center gap-2 text-[0.75rem] text-ink-subtle" aria-label={`Subtask ${card.checklist.done} dari ${card.checklist.total} selesai`}>
+            <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>Subtask</span>
+            <span className="flex min-w-0 flex-1 gap-1" aria-hidden>
+              {Array.from({ length: Math.min(card.checklist.total, 10) }, (_, i) => (
+                <span
+                  key={i}
+                  className={clsx(
+                    'h-1 min-w-0 flex-1 rounded-full',
+                    i < Math.round((card.checklist.done / card.checklist.total) * Math.min(card.checklist.total, 10))
+                      ? 'bg-brand'
+                      : 'bg-line-strong',
+                  )}
+                />
+              ))}
+            </span>
+            <span className="tabular-nums">
+              {String(card.checklist.done).padStart(2, '0')}/{String(card.checklist.total).padStart(2, '0')}
+            </span>
+          </div>
         )}
       </div>
 
-      <footer className="flex min-h-[48px] items-center justify-between gap-2 border-t border-line-subtle px-4 py-2.5">
+      <footer className="flex min-h-[44px] items-center justify-between gap-2 px-4 pb-3.5">
+        <div className="flex items-center gap-3 text-[0.75rem] font-medium text-ink-subtle">
+          <PriorityIcon priority={card.priority} />
+          <span className="inline-flex items-center gap-1 tabular-nums" title={`${card.commentCount} komentar`}>
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
+            {String(card.commentCount).padStart(2, '0')}
+          </span>
+          <span className="inline-flex items-center gap-1 tabular-nums" title={`${card.attachmentCount} lampiran`}>
+            <Paperclip className="h-3.5 w-3.5" aria-hidden />
+            {String(card.attachmentCount).padStart(2, '0')}
+          </span>
+        </div>
         {card.assignees.length > 0 ? (
           <AvatarStack users={card.assignees} size="md" max={3} />
         ) : (
           <span className="text-caption font-medium text-ink-subtle">Belum ditugaskan</span>
         )}
-        <div className="flex items-center gap-3 text-[0.75rem] font-semibold text-ink-subtle">
-          <PriorityIcon priority={card.priority} />
-          <DueMeta dueDate={card.dueDate} completedAt={card.completedAt} />
-          {card.commentCount > 0 && (
-            <span className="inline-flex items-center gap-1 tabular-nums" title={`${card.commentCount} komentar`}>
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-              {card.commentCount}
-            </span>
-          )}
-          {card.attachmentCount > 0 && (
-            <span className="inline-flex items-center gap-1 tabular-nums" title={`${card.attachmentCount} lampiran`}>
-              <Paperclip className="h-3.5 w-3.5" aria-hidden />
-              {card.attachmentCount}
-            </span>
-          )}
-        </div>
       </footer>
     </article>
   );

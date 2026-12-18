@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import clsx from 'clsx';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, UsersRound } from 'lucide-react';
 import type { ChannelDTO } from '@nexus/shared';
 import { Avatar, Button, ErrorState, Input, Skeleton } from '../../components/ui';
 import { useCurrentUser } from '../../stores/auth';
@@ -149,13 +149,13 @@ export function ChannelIcon({ channel, size = 'md' }: { channel: ChannelDTO; siz
   return (
     <span
       className={clsx(
-        'flex shrink-0 items-center justify-center rounded-lg font-bold text-white',
+        'flex shrink-0 items-center justify-center rounded-full font-bold text-white',
         size === 'lg' ? 'h-10 w-10 text-h3' : 'h-8 w-8 text-caption',
       )}
       style={{ backgroundColor: channel.project?.color ?? '#2652A0' }}
       aria-hidden
     >
-      #
+      <UsersRound className={size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'} />
     </span>
   );
 }

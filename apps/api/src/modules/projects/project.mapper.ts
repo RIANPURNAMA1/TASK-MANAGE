@@ -31,6 +31,7 @@ export function toProjectDTO(actor: Actor, row: ProjectRow): ProjectDTO {
     name: row.name,
     description: row.description,
     color: row.color,
+    background: row.background,
     isPrivate: row.isPrivate,
     archivedAt: row.archivedAt?.toISOString() ?? null,
     memberCount: row._count.members,

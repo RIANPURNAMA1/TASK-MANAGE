@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Archive, ArchiveRestore, CheckCircle2, Circle, FileText, Link2, MoreHorizontal } from 'lucide-react';
 import type { CardDetail } from '@nexus/shared';
 import { CloseButton, ErrorState, Menu, MenuItem, MenuSeparator, Modal, Skeleton } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { useBoardQuery } from '../board/hooks';
 import { columnAccent } from '../board/KanbanColumn';
 import { ActivityList } from './ActivityList';
@@ -129,6 +129,8 @@ function CardContent({ card, onClose }: { card: CardDetail; onClose: () => void 
                 <DescriptionEditor
                   value={card.description}
                   editable={canEdit}
+                  projectId={card.projectId}
+                  cardId={card.id}
                   onSave={(description) => m.update.mutate({ description })}
                 />
               </CardSection>

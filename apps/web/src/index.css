@@ -92,17 +92,94 @@
 }
 
 @layer components {
-  /* Paper-texture backdrop used behind every page. */
+  /* Desktop sidebar: icon rail that widens on hover (see AppSidebar). Mobile keeps the drawer. */
+  @media (min-width: 1024px) {
+    .sb {
+      width: 72px;
+      transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease;
+    }
+    .sb:is(:hover, :has(:focus-visible), :has([role='menu'])) {
+      width: 256px;
+      box-shadow: 14px 0 40px -14px rgb(15 23 42 / 0.28);
+    }
+    .sb-shrink {
+      overflow: hidden;
+      max-width: 320px;
+      transition: max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease 0.06s, margin 0.28s ease;
+    }
+    .sb-heading {
+      overflow: hidden;
+      max-height: 48px;
+      transition: max-height 0.28s ease, opacity 0.2s ease 0.06s, padding 0.28s ease;
+    }
+    .sb:not(:hover):not(:has(:focus-visible)):not(:has([role="menu"])) .sb-shrink {
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      margin-right: 0;
+      padding-left: 0;
+      padding-right: 0;
+      border-width: 0;
+      pointer-events: none;
+      transition-delay: 0s;
+    }
+    .sb:not(:hover):not(:has(:focus-visible)):not(:has([role="menu"])) .sb-heading {
+      max-height: 6px;
+      min-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      pointer-events: none;
+    }
+    .sb:not(:hover):not(:has(:focus-visible)):not(:has([role="menu"])) .sb-row {
+      gap: 0;
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sb:not(:hover):not(:has(:focus-visible)):not(:has([role="menu"])) .sb-gap0 {
+      gap: 0;
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+      /* Hug the icon: a 40px square, centered in the rail (flex: none stops flex-1 rows stretching). */
+      flex: 0 0 40px;
+      width: 40px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .sb-gap0 {
+      transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s ease;
+    }
+    /* Count badges shrink to a small dot on the icon while collapsed. */
+    .sb:not(:hover):not(:has(:focus-visible)):not(:has([role="menu"])) .sb-pill {
+      position: absolute;
+      left: 24px;
+      top: 5px;
+      min-width: 9px;
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      font-size: 0;
+      box-shadow: 0 0 0 2px rgb(var(--c-surface));
+    }
+  }
+
+  /* Page backdrop inside the workspace panel: clean surface with a soft blue glow at the top. */
   .bg-paper {
-    /* The white layer on top fades the texture; raise its alpha to make the image fainter. */
-    --paper-fade: 0.9;
-    background-color: var(--paper-base);
+    background-color: rgb(var(--c-surface));
+    background-image: linear-gradient(180deg, rgb(var(--c-brand) / 0.07) 0, transparent 240px);
+    background-repeat: no-repeat;
+  }
+  /* App backdrop behind the floating workspace panel (desktop). Soft blue wash, like the reference. */
+  .bg-app {
+    background-color: rgb(var(--c-canvas-deep));
     background-image:
-      linear-gradient(rgb(var(--paper-overlay) / var(--paper-fade)), rgb(var(--paper-overlay) / var(--paper-fade))),
-      url('./assets/paper-bg.jpg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+      radial-gradient(1100px 520px at 12% -8%, rgb(var(--c-brand) / 0.16), transparent 60%),
+      radial-gradient(900px 480px at 100% 0%, rgb(var(--c-info) / 0.10), transparent 55%);
+  }
+  /* Soft header glow inside the main panel. */
+  .bg-panel-glow {
+    background-image: linear-gradient(180deg, rgb(var(--c-brand) / 0.07) 0, transparent 220px);
   }
   /* Swipeable strips (tab bars, toolbars) on phones: scroll, but without a scrollbar. */
   .scrollbar-none {

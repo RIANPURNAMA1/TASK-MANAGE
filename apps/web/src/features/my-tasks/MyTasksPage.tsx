@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { CheckCircle2, ChevronDown } from 'lucide-react';
 import type { MyTaskDTO } from '@nexus/shared';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { api } from '../../lib/api';
 import { dueStatus } from '../../lib/format';
 import { qk } from '../../lib/queryKeys';

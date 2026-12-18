@@ -91,11 +91,19 @@ export const divisionMemberSchema = z.object({
 });
 export type DivisionMemberInput = z.infer<typeof divisionMemberSchema>;
 
+/** Board backdrop: a preset key, a hex color, or an https image URL. */
+export const projectBackgroundSchema = z
+  .string()
+  .trim()
+  .max(600)
+  .regex(/^(preset:[a-z0-9-]{1,32}|color:#[0-9a-fA-F]{6}|image:https:\/\/[^\s"'()<>\\]{4,500})$/, 'Background tidak valid');
+
 export const createProjectSchema = z.object({
   divisionId: idSchema,
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(1000).optional(),
   color: hexColor.optional(),
+  background: projectBackgroundSchema.nullable().optional(),
   isPrivate: z.boolean().default(false),
 });
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;

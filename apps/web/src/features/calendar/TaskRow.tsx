@@ -3,7 +3,7 @@ import { format, parseISO } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
 import type { MyTaskDTO } from '@nexus/shared';
 import { AvatarStack } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { dueStatus } from '../../lib/format';
 import { PriorityIcon } from '../board/CardBits';
 

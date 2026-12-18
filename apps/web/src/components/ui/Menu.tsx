@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 
 interface MenuProps {
@@ -7,6 +8,8 @@ interface MenuProps {
   align?: 'left' | 'right';
   /** `below` (default) drops down; `side-start`/`side-end` open to the right, aligned top/bottom (icon rail). */
   placement?: 'below' | 'side-start' | 'side-end';
+  /** Render the panel in a portal on <body> (escapes sticky/overflow/stacking contexts), anchored under the trigger. */
+  portal?: boolean;
   className?: string;
 }
 
@@ -17,14 +20,37 @@ const PLACEMENT = {
 } as const;
 
 /** Click-to-open popover menu. Closes on outside click and Escape. */
-export function Menu({ trigger, children, align = 'right', placement = 'below', className }: MenuProps) {
+export function Menu({ trigger, children, align = 'right', placement = 'below', portal, className }: MenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<CSSProperties>({});
+
+  useLayoutEffect(() => {
+    if (!open || !portal) return;
+    const place = () => {
+      const r = rootRef.current?.getBoundingClientRect();
+      if (!r) return;
+      setPos(
+        align === 'right'
+          ? { top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) }
+          : { top: r.bottom + 6, left: Math.max(8, r.left) },
+      );
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open, portal, align]);
 
   useEffect(() => {
     if (!open) return;
     const onPointer = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (!rootRef.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', onPointer);
@@ -40,18 +66,34 @@ export function Menu({ trigger, children, align = 'right', placement = 'below', 
   return (
     <div ref={rootRef} className="relative">
       {trigger({ open, toggle: () => setOpen((v) => !v) })}
-      {open && (
-        <div
-          role="menu"
-          className={clsx(
-            'absolute z-40 min-w-[180px] rounded-xl border border-line bg-surface p-1 shadow-card-hover',
-            PLACEMENT[placement][align],
-            className,
-          )}
-        >
-          {children(close)}
-        </div>
-      )}
+      {open &&
+        (portal ? (
+          createPortal(
+            <div
+              ref={panelRef}
+              role="menu"
+              style={pos}
+              className={clsx(
+                'fixed z-[80] max-h-[calc(100vh-5rem)] min-w-[180px] overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-card-hover',
+                className,
+              )}
+            >
+              {children(close)}
+            </div>,
+            document.body,
+          )
+        ) : (
+          <div
+            role="menu"
+            className={clsx(
+              'absolute z-40 min-w-[180px] rounded-xl border border-line bg-surface p-1 shadow-card-hover',
+              PLACEMENT[placement][align],
+              className,
+            )}
+          >
+            {children(close)}
+          </div>
+        ))}
     </div>
   );
 }

@@ -3,13 +3,15 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { CalendarDays, Eye, KanbanSquare, Lock, Plus, SlidersHorizontal, Table2, UserPlus } from 'lucide-react';
 import { sortByPosition, type BoardData, type CardSummary, type ProjectDTO } from '@nexus/shared';
-import { AvatarStack, Button, ErrorState, Skeleton } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { AvatarStack, ErrorState, Skeleton } from '../../components/ui';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { dueStatus } from '../../lib/format';
 import { ProjectCalendar } from '../calendar/ProjectCalendar';
 import { useCardModal } from '../card/useCardModal';
 import { useChannelsQuery, useOpenProjectChannel } from '../chat/hooks';
 import { useJoinProject } from '../projects/hooks';
+import { backgroundStyle } from '../../lib/boardBackground';
+import { BackgroundPicker } from './BackgroundPicker';
 import { FilterBar } from './FilterBar';
 import { EMPTY_FILTERS, applyFilters, isFiltering, type BoardFilters } from './filters';
 import { useBoardQuery, useProjectRoom } from './hooks';
@@ -57,10 +59,10 @@ function Board({ data }: { data: BoardData }) {
     });
 
   return (
-    <div className="flex min-h-full flex-col bg-paper">
+    <div className={clsx('flex min-h-full flex-col', !project.background && 'bg-paper')} style={backgroundStyle(project.background)}>
       <ProjectHeader project={project} members={data.members} />
 
-      <div className="sticky top-0 z-20 bg-canvas-deep/85 px-4 sm:px-8 backdrop-blur">
+      <div className="sticky top-0 z-20 bg-surface/80 px-4 backdrop-blur sm:px-8">
         <div className="scrollbar-none flex h-16 items-center gap-1 overflow-x-auto border-b border-line">
           <ViewTab active={view === 'board'} onClick={() => setView('board')} icon={<KanbanSquare />}>
             Kanban
@@ -74,6 +76,7 @@ function Board({ data }: { data: BoardData }) {
 
           <div className="ml-auto flex shrink-0 items-center gap-4">
             <BoardSummary cards={cards} total={data.cards.length} filtering={filtering} />
+            {project.access.canManage && <BackgroundPicker project={project} />}
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
@@ -155,7 +158,7 @@ function ProjectHeader({ project, members }: { project: ProjectDTO; members: Boa
     `/projects/${project.id}/settings${section ? `?section=${section}` : ''}`;
 
   return (
-    <header className="border-b border-line bg-surface px-4 sm:px-8 pt-7">
+    <header className="border-b border-line/70 bg-surface/85 px-4 pt-7 backdrop-blur sm:px-8">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="flex items-center gap-3 text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
@@ -185,9 +188,9 @@ function ProjectHeader({ project, members }: { project: ProjectDTO; members: Boa
           </nav>
         </div>
         {!project.myRole && !project.isPrivate && (
-          <Button size="sm" icon={<UserPlus className="h-4 w-4" />} loading={join.isPending} onClick={() => join.mutate(project.id)}>
-            Gabung proyek
-          </Button>
+          <button type="button" disabled={join.isPending} onClick={() => join.mutate(project.id)} className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-3.5 text-[0.8125rem] font-medium text-white shadow-[0_6px_16px_-6px_rgba(38,82,160,0.6)] transition-colors hover:bg-brand-hover disabled:opacity-60">
+            <UserPlus className="h-4 w-4" /> Gabung proyek
+          </button>
         )}
       </div>
 
@@ -208,14 +211,11 @@ function ProjectHeader({ project, members }: { project: ProjectDTO; members: Boa
           </Link>
           {project.access.canManage && (
             <>
-              <span className="h-7 w-px bg-line" aria-hidden />
               <Link
                 to={settings('members')}
-                aria-label="Tambah anggota"
-                title="Tambah anggota"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-canvas-deep text-ink-muted transition-colors hover:bg-line hover:text-ink"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-3.5 text-[0.8125rem] font-medium text-white shadow-[0_6px_16px_-6px_rgba(38,82,160,0.6)] transition-colors hover:bg-brand-hover disabled:opacity-60"
               >
-                <Plus className="h-[18px] w-[18px]" />
+                <UserPlus className="h-4 w-4" /> Undang anggota
               </Link>
             </>
           )}

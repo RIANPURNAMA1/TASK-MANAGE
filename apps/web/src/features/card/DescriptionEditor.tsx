@@ -14,6 +14,7 @@ import TableCell from '@tiptap/extension-table-cell';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import clsx from 'clsx';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Bold,
   Code,
@@ -32,6 +33,10 @@ import {
   Underline as UnderlineIcon,
   type LucideIcon,
 } from 'lucide-react';
+import { uploadFile } from '../../lib/upload';
+import { toastError } from '../../lib/errors';
+import { qk } from '../../lib/queryKeys';
+import { AttachmentImage } from './AttachmentImage';
 
 const EMPTY_HTML = '<p></p>';
 
@@ -43,17 +48,29 @@ const EMPTY_HTML = '<p></p>';
  * editor schema below covers them. The server sanitizes HTML before storing it
  * (apps/api/src/lib/sanitize.ts); keep its allow-list in sync with these extensions.
  */
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+
 export function DescriptionEditor({
   value,
   editable,
   onSave,
+  projectId,
+  cardId,
 }: {
   value: string | null;
   editable: boolean;
   onSave: (html: string | null) => void;
+  /** Needed to paste/drop images: they are uploaded as attachments of this card. */
+  projectId?: string;
+  cardId?: string;
 }) {
   const lastSaved = useRef(value ?? '');
   const [focused, setFocused] = useState(false);
+  const [uploading, setUploading] = useState(0);
+  const qc = useQueryClient();
+  const canUploadImages = editable && Boolean(projectId && cardId);
+  // The editor is created once; handlers read the latest values through this ref.
+  const uploadRef = useRef<(files: File[], pos?: number) => void>(() => undefined);
 
   const editor = useEditor({
     extensions: [
@@ -68,11 +85,30 @@ export function DescriptionEditor({
       TableRow,
       TableHeader,
       TableCell,
+      AttachmentImage,
       Link.configure({ openOnClick: !editable, autolink: true }),
       Placeholder.configure({ placeholder: 'Tambahkan deskripsi yang lebih detail…' }),
     ],
     content: value ?? '',
     editable,
+    editorProps: {
+      // Paste a screenshot (e.g. from Snipping Tool) or drop image files: upload, then embed.
+      handlePaste: (_view, event) => {
+        const files = Array.from(event.clipboardData?.files ?? []).filter((f) => IMAGE_TYPES.includes(f.type));
+        if (files.length === 0) return false;
+        event.preventDefault();
+        uploadRef.current(files);
+        return true;
+      },
+      handleDrop: (view, event) => {
+        const files = Array.from(event.dataTransfer?.files ?? []).filter((f) => IMAGE_TYPES.includes(f.type));
+        if (files.length === 0) return false;
+        event.preventDefault();
+        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        uploadRef.current(files, pos);
+        return true;
+      },
+    },
     onFocus: () => setFocused(true),
     onBlur: ({ editor: e }) => {
       setFocused(false);
@@ -82,6 +118,26 @@ export function DescriptionEditor({
       onSave(html && html !== EMPTY_HTML ? html : null);
     },
   });
+
+  uploadRef.current = (files, pos) => {
+    if (!editor || !canUploadImages || !projectId || !cardId) return;
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+    setUploading((n) => n + files.length);
+    files.forEach((file, i) => {
+      const named = file.name && file.name !== 'image.png' ? file : new File([file], `tangkapan-layar-${stamp}${files.length > 1 ? `-${i + 1}` : ''}.${file.type.split('/')[1] ?? 'png'}`, { type: file.type });
+      uploadFile(projectId, named, cardId)
+        .then((attachment) => {
+          editor
+            .chain()
+            .focus()
+            .insertContentAt(pos ?? editor.state.selection.to, { type: 'attachmentImage', attrs: { attachmentId: attachment.id, alt: named.name } })
+            .run();
+          void qc.invalidateQueries({ queryKey: qk.card(cardId) });
+        })
+        .catch((error) => toastError(error, 'Gagal mengunggah gambar.'))
+        .finally(() => setUploading((n) => n - 1));
+    });
+  };
 
   // Accept remote updates when the user isn't typing.
   useEffect(() => {
@@ -108,6 +164,7 @@ export function DescriptionEditor({
       )}
     >
       <EditorContent editor={editor} className="prose-nexus px-3.5 py-2.5 text-[0.875rem] leading-relaxed" />
+      {uploading > 0 && <p className="px-3.5 pb-2 text-caption text-ink-subtle">Mengunggah gambar…</p>}
       {/* Below the text, so it appearing on focus never shifts what the user just clicked. */}
       {editable && editor && focused && <Toolbar editor={editor} />}
     </div>

@@ -4,7 +4,7 @@ import { id as localeId } from 'date-fns/locale';
 import { CalendarX2 } from 'lucide-react';
 import type { MyTaskDTO } from '@nexus/shared';
 import { EmptyState } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { readableTextOn } from '../../lib/color';
 import { dueStatus } from '../../lib/format';
 import { DayCell } from './DayCell';

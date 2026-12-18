@@ -17,6 +17,7 @@ const RICH_TEXT_OPTIONS: sanitizeHtml.IOptions = {
     'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'code', 'pre', 'blockquote',
     'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'hr', 'a',
     'span', 'mark', 'div', 'label', 'input',
+    'img',
     'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'colgroup', 'col',
   ],
   allowedAttributes: {
@@ -30,6 +31,8 @@ const RICH_TEXT_OPTIONS: sanitizeHtml.IOptions = {
     th: ['colspan', 'rowspan', 'colwidth'],
     td: ['colspan', 'rowspan', 'colwidth'],
     col: ['style'],
+    // Card-attachment images: only the id survives (no src), resolved client-side via signed URLs.
+    img: ['data-attachment-id', 'alt', { name: 'data-align', multiple: false, values: ['left', 'center', 'right'] }],
     pre: ['class'],
     code: ['class'],
   },
@@ -40,7 +43,9 @@ const RICH_TEXT_OPTIONS: sanitizeHtml.IOptions = {
   },
   allowedClasses: { pre: [/^language-[\w-]+$/], code: [/^language-[\w-]+$/] },
   allowedSchemes: ['http', 'https', 'mailto'],
-  exclusiveFilter: (frame) => frame.tag === 'input' && frame.attribs.type !== 'checkbox',
+  exclusiveFilter: (frame) =>
+    (frame.tag === 'input' && frame.attribs.type !== 'checkbox') ||
+    (frame.tag === 'img' && !/^[a-z0-9]{20,32}$/i.test(frame.attribs['data-attachment-id'] ?? '')),
   transformTags: {
     a: sanitizeHtml.simpleTransform('a', { target: '_blank', rel: 'noopener noreferrer nofollow' }),
   },

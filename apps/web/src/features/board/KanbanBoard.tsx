@@ -43,7 +43,7 @@ export function KanbanBoard({ projectId, lists, cards, canEdit, onOpenCard }: Ka
 
   return (
     <DndContext sensors={sensors} collisionDetection={kanbanCollision} {...handlers}>
-      <div className="scrollbar-thin flex min-h-full items-start gap-5 overflow-x-auto px-4 sm:px-8 pb-10 max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:gap-3">
+      <div className="scrollbar-thin flex min-h-full items-start gap-4 overflow-x-auto px-4 sm:px-8 pb-10 pt-1 max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:gap-3">
         <SortableContext items={lists.map((l) => listDndId(l.id))} strategy={horizontalListSortingStrategy}>
           {lists.map((list) => (
             <KanbanColumn
@@ -63,7 +63,7 @@ export function KanbanBoard({ projectId, lists, cards, canEdit, onOpenCard }: Ka
               label="Tambah kolom"
               placeholder="Nama kolom…"
               submitLabel="Tambah"
-              className="flex h-10 w-full items-center gap-1.5 rounded-xl px-3 text-[0.875rem] font-medium text-ink-subtle transition-colors hover:bg-surface hover:text-ink"
+              className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-canvas/70 px-3 text-[0.875rem] font-medium text-ink-subtle transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand"
               onSubmit={(name) => createList.mutateAsync(name)}
             />
           </div>

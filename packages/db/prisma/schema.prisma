@@ -228,6 +228,8 @@ model Project {
   name        String
   description String?   @db.Text
   color       String    @default("#0070F3")
+  /// Board backdrop: `preset:<key>`, `color:#rrggbb` or `image:<https url>`. Null = default.
+  background  String?   @db.VarChar(600)
   isPrivate   Boolean   @default(false)
   createdById String
   /// WhatsApp group (Baileys JID) that receives this project's board activity. Null = off.

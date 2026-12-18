@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
-import { CountBadge, Menu, Spinner, Tooltip } from '../ui';
-import { railItemClass } from './railItem';
+import { Menu, Spinner } from '../ui';
+import { sidebarRowClass } from './sidebarItem';
 import { useNotificationMutations, useNotificationsQuery, useUnreadCount } from '../../features/notifications/hooks';
 import { NotificationList } from '../../features/notifications/NotificationList';
 
@@ -16,18 +16,21 @@ export function NotificationBell() {
       placement="side-start"
       className="md:w-[380px] overflow-hidden p-0"
       trigger={({ toggle, open }) => (
-        <Tooltip content="Notifikasi" side="right">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`}
-            aria-expanded={open}
-            className={railItemClass(open)}
-          >
-            <Bell />
-            <CountBadge count={unread} />
-          </button>
-        </Tooltip>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`}
+          aria-expanded={open}
+          className={sidebarRowClass(open)}
+        >
+          <Bell />
+          <span className="sb-shrink min-w-0 flex-1 truncate text-left">Notifikasi</span>
+          {unread > 0 && (
+            <span className="sb-pill flex h-5 min-w-[20px] items-center justify-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white">
+              {unread > 99 ? '99+' : unread}
+            </span>
+          )}
+        </button>
       )}
     >
       {(close) => (

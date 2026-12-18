@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Archive, ArrowUpRight, Globe2, Layers, Lock, Users } from 'lucide-react';
 import type { ProjectDTO } from '@nexus/shared';
 import { Button } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { useJoinProject } from './hooks';
 
 export function ProjectGrid({ projects, showDivision }: { projects: ProjectDTO[]; showDivision?: boolean }) {

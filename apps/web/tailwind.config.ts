@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
 /** Token backed by an RGB-triplet CSS variable, so `/50`-style opacity modifiers keep working. */
 const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
@@ -32,8 +33,9 @@ export default {
         info: { DEFAULT: v('info'), soft: v('info-soft'), ink: v('info-ink') },
       },
       fontFamily: {
-        // Segoe UI ships with Windows (it can't be bundled), so macOS/Linux fall back to the system UI font.
+        // Poppins is loaded from the Google Fonts CDN (index.html); the rest is the offline fallback.
         sans: [
+          'Poppins',
           '"Segoe UI"',
           'system-ui',
           '-apple-system',
@@ -46,7 +48,7 @@ export default {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       /*
-       * Type scale (Segoe UI):
+       * Type scale (Poppins):
        *   display/h2  — heading 20–24px, 600
        *   h3          — subheading 15px, 500
        *   body        — body & navigation 13px, 400 (14px via text-[0.875rem])
@@ -86,13 +88,14 @@ export default {
         subnav: '260px',
         drawer: '340px',
       },
-      screens: {
-        // Laptop-height viewports: the icon rail switches to its compact size.
-        short: { raw: '(max-height: 860px)' },
-        // Below this even the compact rail does not fit, so it scrolls.
-        tiny: { raw: '(max-height: 619px)' },
-      },
     },
   },
-  plugins: [],
+  plugins: [
+    // Height-based variants. Declared as plugins, NOT as `screens` with `raw`: a raw screen makes
+    // Tailwind skip every `max-*` width variant (max-lg:, max-md:…), which broke the mobile drawer.
+    plugin(({ addVariant }) => {
+      addVariant('short', '@media (max-height: 860px)');
+      addVariant('tiny', '@media (max-height: 619px)');
+    }),
+  ],
 } satisfies Config;

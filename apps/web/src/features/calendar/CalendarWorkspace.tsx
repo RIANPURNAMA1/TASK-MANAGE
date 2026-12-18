@@ -5,7 +5,7 @@ import { CalendarClock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import type { MyTaskDTO } from '@nexus/shared';
 import { Button, ErrorState, Segmented, Skeleton } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { useUiStore } from '../../stores/ui';
 import { AgendaView, MonthView, TimelineView, WeekView } from './CalendarViews';
 import { DayPanel } from './DayPanel';

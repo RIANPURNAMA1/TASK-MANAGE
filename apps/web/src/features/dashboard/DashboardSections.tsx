@@ -32,7 +32,7 @@ import {
   type Priority,
 } from '@nexus/shared';
 import { Avatar } from '../../components/ui';
-import { ProjectGlyph } from '../../components/layout/ProjectSidebar';
+import { ProjectGlyph } from '../../components/layout/ProjectGlyph';
 import { dueStatus, formatDue, formatRelative } from '../../lib/format';
 import { PriorityIcon } from '../board/CardBits';
 import { activitySentence } from '../card/activityText';

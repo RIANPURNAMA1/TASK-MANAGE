@@ -122,6 +122,8 @@ export interface ProjectDTO {
   name: string;
   description: string | null;
   color: string;
+  /** `preset:<key>` | `color:#rrggbb` | `image:<https url>`; null = default. */
+  background: string | null;
   isPrivate: boolean;
   archivedAt: ISODate | null;
   memberCount: number;
