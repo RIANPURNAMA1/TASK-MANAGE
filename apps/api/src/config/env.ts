@@ -83,6 +83,11 @@ const schema = z
     TZ_DEFAULT: z.string().default('Asia/Jakarta'),
     DAILY_DIGEST_HOUR: z.coerce.number().int().min(0).max(23).default(8),
 
+    // Intake: kartu kiriman sistem lain (server-ke-server). INTAKE_SECRET kosong = nonaktif.
+    INTAKE_SECRET: optional,
+    INTAKE_PROJECT_ID: optional,
+    INTAKE_ACTOR_EMAIL: optional,
+
     // Workbase Agent. A provider is offered only when its key is set; leave blank to disable it.
     AGENT_ENABLED: z
       .enum(['true', 'false'])

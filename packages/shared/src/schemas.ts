@@ -353,3 +353,12 @@ export const whatsappGroupSchema = z.object({
     .nullable(),
 });
 export type WhatsappGroupInput = z.input<typeof whatsappGroupSchema>;
+
+// ─── personal API tokens ──────────────────────────────────────────────
+
+export const createApiTokenSchema = z.object({
+  name: z.string().trim().min(1, 'Nama token wajib diisi').max(100),
+  access: z.enum(['READ', 'READ_WRITE']).default('READ'),
+  expiresInDays: z.number().int().min(1).max(365).default(90),
+});
+export type CreateApiTokenInput = z.output<typeof createApiTokenSchema>;

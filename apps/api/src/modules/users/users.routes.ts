@@ -1,6 +1,7 @@
-import { avatarUploadSchema, calendarQuerySchema, changePasswordSchema, completeAvatarSchema, searchQuerySchema, updateMeSchema } from '@nexus/shared';
+import { avatarUploadSchema, calendarQuerySchema, changePasswordSchema, completeAvatarSchema, createApiTokenSchema, searchQuerySchema, updateMeSchema } from '@nexus/shared';
 import { Router } from 'express';
-import { actorOf, param, parseBody, parseQuery } from '../../lib/http';
+import { actorOf, clientIp, param, parseBody, parseQuery } from '../../lib/http';
+import { createApiToken, listApiTokens, revokeApiToken } from '../auth/api-token.service';
 import { avatarRedirect, completeAvatarUpload, presignAvatarUpload, removeAvatar } from './avatar.service';
 import { listCalendar } from '../board/calendar.service';
 import { listMyTasks } from '../board/my-tasks.service';
@@ -18,6 +19,21 @@ usersRouter.patch('/me', async (req, res) => {
 
 usersRouter.post('/me/password', async (req, res) => {
   await changePassword(actorOf(req), parseBody(changePasswordSchema, req));
+  res.status(204).end();
+});
+
+// Session login only: these paths are not in the API token allowlist, so a token cannot mint tokens.
+usersRouter.get('/me/api-tokens', async (req, res) => {
+  res.json(await listApiTokens(actorOf(req).userId));
+});
+
+usersRouter.post('/me/api-tokens', async (req, res) => {
+  const input = parseBody(createApiTokenSchema, req);
+  res.status(201).json(await createApiToken(actorOf(req), input, clientIp(req)));
+});
+
+usersRouter.delete('/me/api-tokens/:id', async (req, res) => {
+  await revokeApiToken(actorOf(req), param(req, 'id'), clientIp(req));
   res.status(204).end();
 });
 

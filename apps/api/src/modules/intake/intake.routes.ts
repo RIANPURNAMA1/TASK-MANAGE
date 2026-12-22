@@ -13,7 +13,8 @@ import {
 
 export const intakeRouter = Router();
 
-intakeRouter.use(rateLimit(createLimiter('intake', 60, 60)));
+// Per route, not `router.use`: that would also throttle every other API request passing through.
+const limit = rateLimit(createLimiter('intake', 60, 60));
 
 /** Autentikasi server-ke-server: header `x-intake-key` harus sama dengan INTAKE_SECRET. */
 const requireIntakeKey: RequestHandler = (req, _res, next) => {
@@ -35,7 +36,7 @@ const createSchema = z.object({
   requester: z.string().trim().max(255).optional(),
 });
 
-intakeRouter.post('/intake/cards', requireIntakeKey, async (req, res, next) => {
+intakeRouter.post('/intake/cards', limit, requireIntakeKey, async (req, res, next) => {
   try {
     const input = createSchema.parse(req.body);
     res.status(201).json(await createIntakeCard(input));
@@ -44,7 +45,7 @@ intakeRouter.post('/intake/cards', requireIntakeKey, async (req, res, next) => {
   }
 });
 
-intakeRouter.get('/intake/cards', requireIntakeKey, async (req, res, next) => {
+intakeRouter.get('/intake/cards', limit, requireIntakeKey, async (req, res, next) => {
   try {
     const ids = z
       .string()
@@ -59,7 +60,7 @@ intakeRouter.get('/intake/cards', requireIntakeKey, async (req, res, next) => {
 
 const statusSchema = z.object({ status: z.enum(['baru', 'diproses', 'selesai', 'ditolak']) });
 
-intakeRouter.patch('/intake/cards/:id', requireIntakeKey, async (req, res, next) => {
+intakeRouter.patch('/intake/cards/:id', limit, requireIntakeKey, async (req, res, next) => {
   try {
     const { status } = statusSchema.parse(req.body);
     res.json(await setIntakeCardStatus(String(req.params.id), status));

@@ -97,6 +97,9 @@ import type {
   WhatsappGroupDTO,
   WhatsappProjectDTO,
   WhatsappStatusDTO,
+  ApiTokenDTO,
+  CreateApiTokenInput,
+  CreatedApiTokenDTO,
 } from '@nexus/shared';
 import { HttpClient, type HttpClientOptions } from './http';
 
@@ -158,6 +161,9 @@ export function createApiClient(options: HttpClientOptions) {
       presignAvatar: (input: AvatarUploadInput) => http.post<AvatarUploadResponse>('/me/avatar', input),
       completeAvatar: (file: string) => http.post<Me>('/me/avatar/complete', { file }),
       removeAvatar: () => http.delete<Me>('/me/avatar'),
+      apiTokens: () => http.get<ApiTokenDTO[]>('/me/api-tokens'),
+      createApiToken: (input: CreateApiTokenInput) => http.post<CreatedApiTokenDTO>('/me/api-tokens', input),
+      revokeApiToken: (id: string) => http.delete(`/me/api-tokens/${id}`),
     },
 
     users: {

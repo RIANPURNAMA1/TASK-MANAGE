@@ -39,6 +39,7 @@ model User {
 
   sessions           Session[]
   tokens             UserToken[]
+  apiTokens          ApiToken[]
   orgMemberships     OrgMember[]
   divisionMembers    DivisionMember[]
   projectMembers     ProjectMember[]
@@ -113,6 +114,28 @@ model UserToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, type])
+}
+
+enum ApiTokenAccess {
+  READ
+  READ_WRITE
+}
+
+/// Personal access token for external clients (Claude Code). Only the hash of the secret is kept.
+model ApiToken {
+  id         String         @id @default(cuid())
+  userId     String
+  name       String         @db.VarChar(100)
+  tokenHash  String         @unique
+  access     ApiTokenAccess @default(READ)
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 /// `email = null` means a shareable link invitation usable by anyone until it expires.
@@ -234,6 +257,8 @@ model Project {
   createdById String
   /// WhatsApp group (Baileys JID) that receives this project's board activity. Null = off.
   waGroupJid  String?   @db.VarChar(64)
+  /// Project that receives cards sent through the intake API.
+  intakeTarget Boolean  @default(false)
   archivedAt  DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

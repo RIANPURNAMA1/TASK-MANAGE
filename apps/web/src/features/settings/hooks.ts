@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import type { ChangePasswordInput, UpdateMeInput } from '@nexus/shared';
+import type { ChangePasswordInput, CreateApiTokenInput, UpdateMeInput } from '@nexus/shared';
 import { api } from '../../lib/api';
 import { uploadAvatar } from '../../lib/avatarUpload';
 import { toastError } from '../../lib/errors';
@@ -68,6 +68,32 @@ export function useSessionMutations() {
       onSuccess: () => {
         refresh();
         toast.success('Semua sesi lain telah diakhiri.');
+      },
+      onError: (error) => toastError(error),
+    }),
+  };
+}
+
+export function useApiTokens() {
+  return useQuery({ queryKey: qk.apiTokens, queryFn: api.me.apiTokens });
+}
+
+export function useApiTokenMutations() {
+  const qc = useQueryClient();
+  const refresh = () => void qc.invalidateQueries({ queryKey: qk.apiTokens });
+  return {
+    // The raw token stays in the caller's state only: `gcTime: 0` drops it from the mutation cache.
+    create: useMutation({
+      mutationFn: (input: CreateApiTokenInput) => api.me.createApiToken(input),
+      onSuccess: refresh,
+      onError: (error) => toastError(error),
+      gcTime: 0,
+    }),
+    revoke: useMutation({
+      mutationFn: (id: string) => api.me.revokeApiToken(id),
+      onSuccess: () => {
+        refresh();
+        toast.success('Token dicabut.');
       },
       onError: (error) => toastError(error),
     }),

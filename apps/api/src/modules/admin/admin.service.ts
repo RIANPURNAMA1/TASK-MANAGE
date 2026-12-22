@@ -240,6 +240,7 @@ export async function deleteUser(actor: Actor, userId: string, ip: string | null
       });
       await tx.session.deleteMany({ where: { userId } });
       await tx.userToken.deleteMany({ where: { userId } });
+      await tx.apiToken.deleteMany({ where: { userId } });
       await tx.cardAssignee.deleteMany({ where: { userId } });
       await tx.projectMember.deleteMany({ where: { userId } });
       await tx.projectMute.deleteMany({ where: { userId } });

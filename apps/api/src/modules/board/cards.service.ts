@@ -39,7 +39,7 @@ async function requireActiveList(tx: Tx, projectId: string, listId: string) {
   return list;
 }
 
-async function lastCardPosition(tx: Tx, listId: string): Promise<string | null> {
+export async function lastCardPosition(tx: Tx, listId: string): Promise<string | null> {
   const cards = await tx.card.findMany({ where: { listId }, select: { position: true } });
   return sortByPosition(cards).at(-1)?.position ?? null;
 }

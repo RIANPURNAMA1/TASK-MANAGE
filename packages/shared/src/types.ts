@@ -55,6 +55,22 @@ export interface SessionDTO {
   isCurrent: boolean;
 }
 
+export type ApiTokenAccess = 'READ' | 'READ_WRITE';
+
+export interface ApiTokenDTO {
+  id: string;
+  name: string;
+  access: ApiTokenAccess;
+  expiresAt: ISODate;
+  lastUsedAt: ISODate | null;
+  createdAt: ISODate;
+}
+
+/** Returned once, right after creation: the server cannot show `token` again. */
+export interface CreatedApiTokenDTO extends ApiTokenDTO {
+  token: string;
+}
+
 export interface AppMeta {
   minDesktopVersion: string;
   /** True when GET /downloads/desktop serves (or redirects to) a desktop installer. */

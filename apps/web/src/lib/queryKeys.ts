@@ -28,6 +28,7 @@ export const qk = {
   chatChannel: (id: string) => ['chat', 'channel', id] as const,
   chatMessages: (channelId: string) => ['chat', 'messages', channelId] as const,
   sessions: ['sessions'] as const,
+  apiTokens: ['api-tokens'] as const,
   adminUsers: (filter: { q?: string; status?: string }) => ['admin', 'users', filter] as const,
   adminUsersAll: ['admin', 'users'] as const,
   invitations: ['admin', 'invitations'] as const,

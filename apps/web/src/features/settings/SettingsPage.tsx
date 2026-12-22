@@ -19,15 +19,17 @@ import { useThemeStore, type ThemeMode } from '../../stores/theme';
 import { AgentSettingsSection } from '../agent/AgentSettings';
 import { useDesktopUpdate } from '../desktop/useDesktopUpdate';
 import { useAvatarMutations, useChangePassword, useUpdateMe } from './hooks';
+import { ApiTokensSection } from './ApiTokensSection';
 import { SessionsSection } from './SessionsSection';
 import { SettingsCard } from './SettingsCard';
 
-type Section = 'profile' | 'security' | 'sessions' | 'notifications' | 'agent' | 'appearance' | 'app';
+type Section = 'profile' | 'security' | 'sessions' | 'tokens' | 'notifications' | 'agent' | 'appearance' | 'app';
 
 const SECTIONS: { value: Section; label: string; icon: ReactNode }[] = [
   { value: 'profile', label: 'Profil', icon: <User /> },
   { value: 'security', label: 'Keamanan', icon: <ShieldCheck /> },
   { value: 'sessions', label: 'Sesi Aktif', icon: <MonitorSmartphone /> },
+  { value: 'tokens', label: 'Token API', icon: <KeyRound /> },
   { value: 'notifications', label: 'Notifikasi', icon: <Bell /> },
   { value: 'agent', label: 'Asisten AI', icon: <Sparkles /> },
   { value: 'appearance', label: 'Tampilan', icon: <Palette /> },
@@ -87,6 +89,7 @@ export function SettingsPage() {
           {section === 'profile' && <ProfileSection />}
           {section === 'security' && <SecuritySection />}
           {section === 'sessions' && <SessionsSection />}
+          {section === 'tokens' && <ApiTokensSection />}
           {section === 'notifications' && <NotificationsSection />}
           {section === 'agent' && <AgentSettingsSection />}
           {section === 'appearance' && <AppearanceSection />}

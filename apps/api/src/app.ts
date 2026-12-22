@@ -16,6 +16,7 @@ import { agentsRouter } from './modules/agents/agents.routes';
 import { attachmentsRouter } from './modules/attachments/attachments.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { downloadsRouter } from './modules/downloads/downloads.routes';
+import { intakeRouter } from './modules/intake/intake.routes';
 import { boardRouter } from './modules/board/board.routes';
 import { chatRouter } from './modules/chat/chat.routes';
 import { commentsRouter } from './modules/comments/comments.routes';
@@ -65,6 +66,7 @@ export function createApp() {
   api.use(authRouter);
   api.use(invitationsRouter);
   api.use(downloadsRouter);
+  api.use(intakeRouter); // no login; guarded by `x-intake-key`
 
   // Authenticated
   api.use(authenticate);

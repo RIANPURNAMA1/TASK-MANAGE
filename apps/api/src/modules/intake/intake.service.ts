@@ -33,6 +33,11 @@ export const intakeEnabled = () => Boolean(env.INTAKE_SECRET);
 const esc = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Kunci intake hanya berlaku untuk kartu yang dibuat lewat intake, bukan kartu lain. */
+const createdByIntake = {
+  activities: { some: { action: 'card.created', diff: { path: '$.source', equals: 'intake' } } },
+};
+
 /** Membuat kartu di project intake (kolom pertama). Otorisasi sudah dijamin kunci rahasia. */
 export async function createIntakeCard(input: IntakeInput) {
   // Tujuan diatur di Task Manager (Pengaturan project → "Terima permintaan klien"); cadangan: INTAKE_PROJECT_ID.
@@ -99,7 +104,7 @@ export async function createIntakeCard(input: IntakeInput) {
 /** Status kartu (kolom & selesai/arsip) agar sistem asal bisa menyinkronkan statusnya. */
 export async function intakeCardStatuses(ids: string[]) {
   const cards = await prisma.card.findMany({
-    where: { id: { in: ids } },
+    where: { id: { in: ids }, ...createdByIntake },
     select: {
       id: true, listId: true, projectId: true, completedAt: true, archivedAt: true,
       list: { select: { name: true } },
@@ -134,8 +139,8 @@ const LIST_SELESAI = /selesai|done|rilis|release/i;
  * menandai selesai, atau mengarsipkan (ditolak). Kolom dicocokkan lewat nama.
  */
 export async function setIntakeCardStatus(cardId: string, status: IntakeStatus) {
-  const found = await prisma.card.findUnique({
-    where: { id: cardId },
+  const found = await prisma.card.findFirst({
+    where: { id: cardId, ...createdByIntake },
     select: { projectId: true, project: { select: { createdById: true } } },
   });
   if (!found) throw notFound('Kartu');

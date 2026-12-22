@@ -5,6 +5,7 @@ import { config } from '../../config/env';
 import { safeEqual, sha256 } from '../../lib/crypto';
 import { notFound } from '../../lib/errors';
 import { realtime } from '../../realtime/emitter';
+import { revokeUserApiTokens } from './api-token.service';
 import { createRefreshToken, parseRefreshToken } from './token.service';
 
 export interface DeviceInfo {
@@ -88,6 +89,8 @@ export async function revokeUserSessions(userId: string, exceptSessionId?: strin
     data: { revokedAt: new Date() },
   });
   sessions.forEach((s) => realtime.revokeSession(s.id));
+  // Password change/reset, deactivation and "sign out everywhere" must cut off API tokens too.
+  await revokeUserApiTokens(userId);
 }
 
 export async function listSessions(userId: string, currentSessionId: string): Promise<SessionDTO[]> {
